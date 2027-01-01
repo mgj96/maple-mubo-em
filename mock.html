@@ -170,7 +170,7 @@ function battle(ring, pair, G) {
   function frame(now) {
     if (!S.alive) return;
     const W2 = wide(); if (canvas.width !== W2) { canvas.width = W2; canvas.height = H; } g.imageSmoothingEnabled = false;
-    const bg = S.end ? burst : stage, k = Math.max(W2 / W, H / 180); g.drawImage(bg, (W2 - W * k) / 2, H - 180 * k, W * k, 180 * k);
+    const bg = S.end ? burst : stage, k = Math.max(W2 / W, H / 180); g.drawImage(bg, (W2 - W * k) / 2, (H - 180 * k) * (S.end ? .5 : .68), W * k, 180 * k);
     for (const i of [1 - S.top, S.top]) {
       const c = f[i], list = POSE[c.pose], img = sprite(c.p, c.key || list[Math.floor(now / (c.pose === 'walk' ? 110 : 260)) % list.length]);
       if (!img || (S.end && i !== w && !draw)) continue;
