@@ -38,7 +38,14 @@ const people = [];
 for (const name of NAMES) {
   const saved = old.people.find((p) => p.name === name);
   if (saved) { people.push(saved); continue; }
-  const { ocid } = await api('id', { character_name: name });
+  let ocid;
+  try {
+    ({ ocid } = await api('id', { character_name: name }));
+  } catch (e) {
+    if (!old.people.length) throw e;
+    console.log(`::warning::${e.message}`); // 새 사람을 못 받아도 화면 수정은 배포한다. 다음 자동 갱신 때 다시 받는다.
+    continue;
+  }
   const basic = await api('character/basic', { ocid });
   const { final_stat } = await api('character/stat', { ocid });
   const gear = await api('character/item-equipment', { ocid });
