@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 * * * *' # 1시간마다 (서비스 단계 키, 한 번에 54회)
+    - cron: '43 * * * *' # 1시간마다 (서비스 단계 키, 한 번에 54회)
   workflow_dispatch:
 permissions:
   contents: read
