@@ -3,6 +3,8 @@ import { copyFile, readFile, mkdir, writeFile } from 'node:fs/promises';
 
 const NAMES = ['넌대체왜', '든늑', '머하냐진짜아', '곱슬죠아', '저거나잖아', '기린흑전사', '차춤죽', '쉐꽹', '맹가닝'];
 
+if (NAMES.length > 30) throw new Error(`NAMES는 30명까지입니다 (지금 ${NAMES.length}명).`);
+
 async function api(path, params) {
   await new Promise((done) => setTimeout(done, 250)); // 개발 단계 키 한도: 초당 5회
   const res = await fetch(`https://open.api.nexon.com/maplestory/v1/${path}?${new URLSearchParams(params)}`, {

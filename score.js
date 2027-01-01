@@ -3,7 +3,9 @@ export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(
 export const sum = (list, f) => list.reduce((total, x) => total + f(x), 0);
 export const num = (n) => Math.round(n).toLocaleString('ko-KR');
 export const GRADES = { 레어: 'rare', 에픽: 'epic', 유니크: 'unique', 레전드리: 'legendary' };
-export const { updated, people } = await (await fetch('data.json', { cache: 'no-cache' })).json();
+export const { updated, people: everyone } = await (await fetch('data.json', { cache: 'no-cache' })).json();
+export let people = [...everyone]; // 명단에서 고른 사람들, 순위순
+export const choose = (test) => { people = everyone.filter(test); };
 export const weaponOf = (gear) => gear.find((i) => i.slot === '무기');
 export const percent = (line) => { const m = line.match(/^(.+?)\s*:?\s*\+(\d+)%$/); return m ? [m[1].replace('공격 시 ', ''), +m[2]] : []; };
 for (const p of people) {
@@ -133,7 +135,7 @@ export const flamePercent = (p, i) => +(i.add?.boss_damage ?? 0) + +(i.add?.dama
   + (+(i.add?.[p.main.toLowerCase()] ?? 0) * WEIGHT.flatStat + +(i.add?.all_stat ?? 0) * WEIGHT.stat) / WEIGHT.damage;
 export const flameText = (p, i) => `${flameTier(p, i)} +${Math.round(flamePercent(p, i))}%급`;
 
-for (const p of people) {
+for (const p of everyone) {
   const hypers = p.hyper.presets.map(textEffect), abilities = p.ability.presets.map(textEffect);
   p.nowExtra = [hypers[p.hyper.no - 1], abilities[p.ability.no - 1]];
   // 장비 프리셋마다 하이퍼스탯·어빌리티 프리셋을 모두 대입해 가장 높은 조합을 쓴다.

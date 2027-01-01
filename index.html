@@ -44,31 +44,44 @@ h2, h3, h4 { font-weight: inherit; font-size: inherit; }
 /* 위쪽 막대: 색, 글꼴, 모서리, 그림자는 테마마다 변수로 바꾼다 */
 .head { --bg: #111e; --fg: #fff; --on: #fff; --on-fg: #111; --r: 14px; --sh: 0 6px 24px #0006, 0 0 0 1px #fff3; --ft: 700 15px/1.2 "Noto Sans KR", sans-serif;
   position: relative; z-index: 50; display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; padding: 16px 16px 4px; color: var(--fg); font: var(--ft); }
-.mode, .theme > button, .menu { border-radius: var(--r); background: var(--bg); box-shadow: var(--sh); }
+.mode, .theme > button, .tools > button, .menu, .roster { border-radius: var(--r); background: var(--bg); box-shadow: var(--sh); }
 .mode { grid-column: 2; display: flex; gap: 4px; padding: 5px; }
 .mode button { width: 128px; height: 40px; white-space: nowrap; } .theme > button { width: 184px; height: 50px; justify-content: center; }
 .mode button, .menu a { padding: 0 12px; border-radius: max(0px, var(--r) - 4px); }
-.mode button[aria-pressed=true], .menu a[aria-current], .menu a:hover, .theme > button:hover { background: var(--on); color: var(--on-fg); }
-.theme { position: relative; justify-self: end; }
+.mode button[aria-pressed=true], .menu a[aria-current], .menu a:hover, .theme > button:hover, .tools > button:hover { background: var(--on); color: var(--on-fg); }
+.theme { position: relative; grid-column: 3; justify-self: end; }
+.tools { position: relative; z-index: 1; grid-area: 1 / 1; display: flex; gap: 10px; } .tools > button { width: 130px; height: 50px; white-space: nowrap; }
+.roster { position: absolute; left: 0; top: calc(100% + 8px); width: min(340px, calc(100vw - 32px)); padding: 12px; background: var(--menu, var(--bg)); animation: drop .16s ease-out; } .roster[hidden] { display: none; }
+.roster ul { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-height: min(50vh, 420px); overflow-y: auto; }
+.roster label { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px; border-radius: max(0px, var(--r) - 4px); box-shadow: inset 0 0 0 1px #8886; white-space: nowrap; overflow: hidden; cursor: pointer; }
+.roster label::before { content: ""; width: 14px; height: 14px; flex: none; border: 2px solid; border-radius: 4px; } .roster label:has(:checked)::before { background: linear-gradient(currentColor, currentColor) center / 8px 8px no-repeat; }
+.roster label:has(:checked) { background: var(--on); color: var(--on-fg); } .roster label:has(:focus-visible) { outline: 3px solid #4af; } .roster input { position: absolute; opacity: 0; }
+.roster div { display: grid; grid-template-columns: 1fr 2fr; gap: 6px; margin-top: 10px; } .roster div button { height: 44px; border-radius: max(0px, var(--r) - 4px); box-shadow: inset 0 0 0 1px #8886; } .roster [type=submit] { background: var(--on); color: var(--on-fg); } .roster button:disabled { opacity: .4; cursor: default; }
+.roster a { display: block; margin-top: 10px; color: inherit; font-size: 13px; text-align: center; opacity: .8; }
 .theme > button { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 .theme > button::after { content: ""; width: 8px; height: 8px; margin-top: -4px; border: solid; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; } .theme > button[aria-expanded=true]::after { transform: translateY(4px) rotate(225deg); }
 .menu { position: absolute; right: 0; top: calc(100% + 8px); display: grid; gap: 2px; width: 236px; padding: 6px; background: var(--menu, var(--bg)); animation: drop .16s ease-out; } .menu[hidden] { display: none; }
 .menu a { height: 38px; white-space: nowrap; display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; } .menu i { width: 18px; height: 18px; border-radius: 50%; box-shadow: 0 0 0 1px #8888; }
+/* 등수별 축하 효과: 화면 위에 겹치기만 하고 클릭은 막지 않는다 */
+.party { position: fixed; inset: 0; z-index: 60; pointer-events: none; } .party[hidden] { display: none; } .party canvas { width: 100%; height: 100%; }
+.party p { --s: 84px; position: absolute; left: 50%; top: 16%; display: flex; align-items: center; gap: 6px; padding: 6px 30px 6px 14px; border-radius: 99px; background: #10131fe8; box-shadow: 0 0 0 3px var(--c), 0 0 44px var(--c); color: #fff; font: 900 26px/1.2 "Noto Sans KR", sans-serif; white-space: nowrap; transform: translateX(-50%); animation: pop .4s cubic-bezier(.2, 1.8, .5, 1); }
+.party p b { margin-right: 6px; color: var(--c); font-size: 1.3em; } .party .p1 { --s: 128px; font-size: 38px; }
+@keyframes pop { from { opacity: 0; transform: translateX(-50%) scale(.4); } }
 @keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
 .d1 .head { --bg: #0a0418; --fg: #27f5ff; --on: #ff2e9a; --on-fg: #fff; --r: 10px; --sh: 0 0 0 2px #ff2e9a, 0 0 22px #ff2e9a88; --ft: 17px/1.2 "Do Hyeon", sans-serif; }
 .d2 .head { --bg: #fff; --fg: #111; --on: #d7ff3e; --on-fg: #111; --r: 0px; --sh: 0 0 0 3px #111, 7px 7px 0 #111; --ft: 17px/1.2 "Black Han Sans", sans-serif; }
 .d3 .head { --bg: #ffffff1f; --menu: #1d1a4af2; --on: #ffffffe6; --on-fg: #241a5c; --r: 18px; --sh: inset 0 0 0 1px #fff5, 0 12px 34px #0006; }
-.d3 :is(.mode, .theme > button) { backdrop-filter: blur(16px); }
+.d3 :is(.mode, .theme > button, .tools > button) { backdrop-filter: blur(16px); }
 .d4 .head { --bg: #fffdf3; --fg: #3a3020; --on: linear-gradient(135deg, #ffe27a, #ff9fbf, #9fc4ff); --on-fg: #222; --r: 12px; --sh: 0 0 0 3px #c9982b, 0 10px 24px #0008; }
 .d5 .head { --bg: linear-gradient(#3a1a78, #1c0d40); --on: linear-gradient(#ffd76a, #b9851c); --on-fg: #2a1800; --r: 12px; --sh: 0 0 0 1px #9a6bff, 0 0 26px #7a3cff88; --ft: 16px/1.2 "Black Han Sans", sans-serif; }
 .d6 .head { --bg: #ece7dc; --fg: #111; --on: #ff3a1c; --on-fg: #111; --r: 0px; --sh: 0 0 0 3px #111; --ft: 900 15px/1.2 "Noto Sans KR", sans-serif; }
 .d7 .head { --bg: linear-gradient(#39415f, #1c2136); --on: linear-gradient(#ffe600, #ff8a00); --on-fg: #111; --r: 0px; --sh: inset 0 0 0 2px #55608a, 0 8px 18px #0008; --ft: 18px/1.2 "Do Hyeon", sans-serif; }
-.d7 :is(.mode, .theme > button) { transform: skewX(-12deg); }
+.d7 :is(.mode, .theme > button, .tools > button) { transform: skewX(-12deg); }
 .d8 .head { --bg: #fdfcf7; --fg: #222; --on: #d8343f; --on-fg: #fff; --r: 2px; --sh: 0 8px 18px #0006; --ft: 700 15px/1.2 "Nanum Gothic Coding", monospace; }
 .d8 .menu a + a { border-top: 1px dashed #aaa; }
 .d9 .head { --bg: #f1edff; --fg: #4a3a9c; --on: #7a5cff; --on-fg: #fff; --r: 24px; --sh: 8px 10px 22px #8a7cc74d, -6px -6px 16px #fff, inset -4px -5px 10px #b9a9ff55, inset 4px 4px 8px #fff; --ft: 17px/1.2 "Jua", sans-serif; }
 .d10 .head { --bg: linear-gradient(#3a3e48, #15171c); --on: linear-gradient(#fff 20%, #aab2c0 50%, #e6ebf4); --on-fg: #111; --r: 12px; --sh: inset 0 1px 0 #fff6, 0 0 0 1px #6c7482, 0 10px 24px #000; }
-@media (max-width: 860px) { .head { grid-template-columns: 1fr; } .theme { grid-row: 1; } .mode { grid-column: 1; justify-self: center; } }
+@media (max-width: 860px) { .head { grid-template-columns: 2fr 1fr; } .tools > button { flex: 1; width: auto; } .theme { grid-area: 1 / 2; justify-self: stretch; } .theme > button { width: 100%; } .mode { grid-area: 2 / 1 / 3 / 3; justify-self: center; } .wide { display: none; } }
 :focus-visible { outline: 3px solid #4af; outline-offset: 2px; }
 
 /* 1 네온 아케이드 */
@@ -156,7 +169,7 @@ h2, h3, h4 { font-weight: inherit; font-size: inherit; }
   .big h2 { position: absolute; left: 24px; bottom: 16px; font: italic clamp(38px, 5.4vw, 74px)/1 "Black Han Sans"; text-shadow: 5px 5px 0 #111; } .big p { position: absolute; left: 28px; top: 18px; font-size: 20px; text-shadow: 2px 2px 0 #0008; }
   .info { padding: 6px 0 6px 10px; } .info .sc { font: italic 62px/1 "Black Han Sans"; color: #ffe600; text-shadow: 4px 4px 0 #ff2447; } .info .w { display: flex; gap: 10px; align-items: center; font-size: 21px; margin: 4px 0 10px; }
   .og { font-size: 16px; margin-bottom: 10px; } .og h4 { color: #fff; } .og li { position: relative; margin: 4px 0; padding: 3px 12px; transform: skewX(-14deg); background: linear-gradient(90deg, #ff2447 var(--p), #fff2 var(--p)); } .og .miss { opacity: 1; color: #fff9; }
-  .ros { max-width: 1240px; margin: auto; padding: 10px 40px; display: grid; grid-template-columns: repeat(9, 1fr); gap: 10px; } .ros button { position: relative; height: 142px; overflow: hidden; transform: skewX(-12deg); background: linear-gradient(#39415f, #1c2136); box-shadow: inset 0 0 0 3px #55608a, 0 10px 18px #0008; --s: 100px; transition: .15s; } .ros .av { margin: auto; transform: skewX(12deg); } .ros small { position: absolute; inset: auto 0 0; background: #000b; font-size: 14px; line-height: 1.35; } .ros b { display: block; font-weight: 400; color: #ffe600; }
+  .ros { max-width: 1240px; margin: auto; padding: 10px 40px; display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 10px; } .ros button { position: relative; height: 142px; overflow: hidden; transform: skewX(-12deg); background: linear-gradient(#39415f, #1c2136); box-shadow: inset 0 0 0 3px #55608a, 0 10px 18px #0008; --s: 100px; transition: .15s; } .ros .av { margin: auto; transform: skewX(12deg); } .ros small { position: absolute; inset: auto 0 0; background: #000b; font-size: 14px; line-height: 1.35; } .ros b { display: block; font-weight: 400; color: #ffe600; }
   .ros button[aria-pressed=true], .ros button:hover { background: linear-gradient(#ffe600, #ff8a00); box-shadow: inset 0 0 0 4px #fff, 0 0 34px #ffe600; transform: skewX(-12deg) translateY(-8px); }
 }
 @keyframes pop { from { transform: translateX(-80px) scale(.8); opacity: 0; } }
@@ -197,7 +210,7 @@ h2, h3, h4 { font-weight: inherit; font-size: inherit; }
   .d3 { .wrap { grid-template-columns: minmax(0, 1fr); } .hero { position: static; --s: 190px; } summary { grid-template-columns: 34px 60px 1fr auto; gap: 8px; --s: 60px; } summary .sc { font-size: 20px; } }
   .d5 { .pod { gap: 6px; } .st { --s: 110px; } .st:nth-child(2) { --s: 150px; } .blk { padding: 12px 6px; height: calc(var(--h) - 260px); } .blk .opts { display: none; } .nm { font-size: 17px; } .sc { font-size: 16px; } }
   .d6 { .sheet { padding: 14px 14px 0; } .mast { flex-direction: column; gap: 0; } summary { grid-template-columns: 34px 1fr auto; } .rk { font-size: 12px; } .opts { padding-left: 10px; } summary .av { --s: 110px; } .un .nm { -webkit-text-stroke-width: 1px; } }
-  .d7 { .vs { grid-template-columns: 1fr; padding: 0 14px; } .big { height: 320px; --s: 260px; } .ros { grid-template-columns: repeat(3, 1fr); padding: 10px 22px; } .ros button { --s: 80px; height: 122px; padding: 0; } }
+  .d7 { .vs { grid-template-columns: 1fr; padding: 0 14px; } .big { height: 320px; --s: 260px; } .ros { grid-template-columns: repeat(var(--cols-s), 1fr); padding: 10px 22px; } .ros button { --s: 80px; height: 122px; padding: 0; } }
   .d9 { summary { grid-template-columns: 52px 1fr; } .rk { width: 50px; height: 50px; } .lane { grid-column: 1 / -1; } }
   .d10 { .disc { width: 210px; margin-left: -105px; transform: translateX(calc(var(--o) * 60px + var(--sg) * 60px)) translateZ(calc(var(--ab) * -130px)) rotateY(calc(var(--sg) * -52deg)); } .now .sc { font-size: 54px; } .ar.l { left: 8px; } .ar.r { right: 8px; } }
 }
@@ -220,11 +233,12 @@ const failed = () => { if (!document.body.className) say('불러오지 못했습
 addEventListener('error', failed);
 setTimeout(failed, 15000);
 </script>
-<div class="head"><nav class="mode" aria-label="비교 방식"><button data-gear="">무기 기준</button><button data-gear="1">전체 장비 기준</button></nav><div class="theme"><button aria-expanded="false" aria-controls="menu">다른 테마로 보기</button><nav class="menu" id="menu" aria-label="테마" hidden></nav></div></div>
+<div class="head"><div class="tools"><button class="who" aria-expanded="false" aria-controls="roster"></button><button class="fx"></button><form class="roster" id="roster" aria-label="명단" hidden></form></div><nav class="mode" aria-label="비교 방식"><button data-gear="">무기 기준</button><button data-gear="1">전체 장비 기준</button></nav><div class="theme"><button aria-expanded="false" aria-controls="menu"><span><span class="wide">다른 </span>테마<span class="wide">로 보기</span></span></button><nav class="menu" id="menu" aria-label="테마" hidden></nav></div></div>
 <main id="stage"></main>
+<div class="party" aria-hidden="true" hidden><canvas></canvas><div></div></div>
 <div id="more"></div>
 <script type="module" onerror="failed()">
-import { esc, sum, num, GRADES, updated, people, weaponOf, lineScore, addLines, gearPart, setCounts, flameText, byGear, compare, best, place, FORMULA } from './score.js';
+import { esc, sum, num, GRADES, updated, everyone, people, choose, weaponOf, lineScore, addLines, gearPart, setCounts, flameText, byGear, compare, best, place, FORMULA } from './score.js';
 
 const $ = (q) => document.querySelector(q);
 const rank = (p) => (p.ranked ? place(p) : '미해방');
@@ -260,7 +274,7 @@ const DESIGNS = [
       c.onpointermove = (e) => { const r = c.getBoundingClientRect(); c.style.setProperty('--x', ((e.clientX - r.left) / r.width - .5) * 24); c.style.setProperty('--y', ((e.clientY - r.top) / r.height - .5) * 18); };
       c.onpointerleave = () => { c.style.setProperty('--x', 0); c.style.setProperty('--y', 0); };
     })],
-  ['콘서트 시상대', () => { const [a, b, c, ...rest] = people; return `<div class="show"><i class="beam"></i><i class="beam b"></i><i class="beam c"></i><div class="pod">${each(([p, h]) => `<article class="st" style="--h:${h}px">${av(p)}<div class="blk"><div class="rk">${rank(p)}</div><h2 class="nm">${esc(p.name)}</h2><div class="sc">${num(p.total)}</div><div>${fl(p)}</div>${opts(p)}</div></article>`, [[b, 490], [a, 560], [c, 440]])}</div></div><div class="crowd">${each((p) => `<details><summary>${av(p)}<div>${rank(p)}${p.ranked ? '위' : ''}</div><h2 class="nm">${esc(p.name)}</h2><div class="sc">${num(p.total)}</div><div>${fl(p)}</div></summary>${opts(p)}</details>`, rest)}</div>`; }],
+  ['콘서트 시상대', () => { const [a, b, c, ...rest] = people; return `<div class="show"><i class="beam"></i><i class="beam b"></i><i class="beam c"></i><div class="pod">${each(([p, h]) => !p ? '<i></i>' : `<article class="st" style="--h:${h}px">${av(p)}<div class="blk"><div class="rk">${rank(p)}</div><h2 class="nm">${esc(p.name)}</h2><div class="sc">${num(p.total)}</div><div>${fl(p)}</div>${opts(p)}</div></article>`, [[b, 490], [a, 560], [c, 440]])}</div></div><div class="crowd">${each((p) => `<details><summary>${av(p)}<div>${rank(p)}${p.ranked ? '위' : ''}</div><h2 class="nm">${esc(p.name)}</h2><div class="sc">${num(p.total)}</div><div>${fl(p)}</div></summary>${opts(p)}</details>`, rest)}</div>`; }],
   ['스트리트 포스터', () => `<div class="sheet"><div class="mast"><span>${day}</span></div>${each((p) => `<details class="${un(p)}"><summary><span class="rk">${rank(p)}</span><span class="nm">${esc(p.name)}</span>${av(p)}<span class="sc">${num(p.total)}<small>${fl(p)}</small></span></summary>${opts(p)}</details>`)}</div>`],
   ['격투게임 캐릭터 선택', () => `<div class="vs"></div><div class="ros">${each((p, i) => `<button data-i="${i}">${av(p)}<small>${esc(p.name)}<b>${p.ranked ? `${place(p)}위` : '미해방'} ${num(p.total)}</b></small></button>`)}</div>`,
     () => {
@@ -381,6 +395,8 @@ const current = () => (DESIGNS[location.hash.slice(1) - 1] ? +location.hash.slic
 let mode = false;
 function show() {
   compare(mode);
+  const count = people.length; // 캐릭터 칸은 한 줄에 10명까지, 인원이 적어도 너무 커지지 않게 6칸은 둔다
+  document.body.style.cssText = `--cols:${Math.max(6, Math.ceil(count / Math.ceil(count / 10)))};--cols-s:${count > 9 ? 4 : 3}`;
   document.querySelectorAll('.mode button').forEach((b) => b.setAttribute('aria-pressed', !!b.dataset.gear === mode));
   more.querySelector('.names').innerHTML = each((p, i) => `<button data-i="${i}">${esc(p.name)}</button>`);
   const n = current();
@@ -393,6 +409,35 @@ function show() {
   menu.querySelectorAll('a').forEach((a, i) => (i + 1 === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
   scrollTo({ top: 0, behavior: 'instant' });
 }
+// 명단: 미리 받아 둔 사람들 중에서 골라 조회한다. 새로 추가된 사람이 숨지 않도록 뺀 사람을 기억한다.
+const roster = $('.roster'), who = $('.who');
+let skip = JSON.parse(localStorage.skip ?? '[]');
+const checks = () => [...roster.querySelectorAll('input')];
+const openRoster = (open) => { roster.hidden = !open; who.setAttribute('aria-expanded', open); if (open) { checks().forEach((c) => { c.checked = !skip.includes(c.value); }); countRoster(); } };
+const countRoster = () => {
+  const n = checks().filter((c) => c.checked).length, go = roster.querySelector('[type=submit]');
+  go.textContent = `${n}명 조회하기`; go.disabled = !n;
+  roster.querySelector('[type=button]').textContent = n === everyone.length ? '모두 해제' : '모두 선택';
+};
+const applyRoster = () => {
+  if (everyone.every((p) => skip.includes(p.name))) skip = []; // 고른 사람이 명단에서 모두 빠졌으면 전체를 보여 준다
+  choose((p) => !skip.includes(p.name));
+  who.textContent = `명단 ${people.length}/${everyone.length}`;
+};
+roster.innerHTML = `<ul>${everyone.map((p) => `<li><label><input type="checkbox" value="${esc(p.name)}">${esc(p.name)}</label></li>`).join('')}</ul>
+<div><button type="button"></button><button type="submit"></button></div>
+<a href="https://github.com/${location.hostname.split('.')[0]}/${location.pathname.split('/')[1]}/edit/main/build.mjs" target="_blank" rel="noopener">명단에 닉네임 추가하기 (관리자, 최대 30명)</a>`;
+roster.onchange = countRoster;
+roster.querySelector('[type=button]').onclick = () => { const all = checks().every((c) => c.checked); checks().forEach((c) => { c.checked = !all; }); countRoster(); };
+roster.onsubmit = (e) => {
+  e.preventDefault();
+  skip = checks().filter((c) => !c.checked).map((c) => c.value);
+  localStorage.skip = JSON.stringify(skip);
+  applyRoster(); openRoster(false); show();
+};
+addEventListener('click', (e) => { if (who.contains(e.target)) openRoster(roster.hidden); else if (!roster.contains(e.target)) openRoster(false); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !roster.hidden) { openRoster(false); who.focus(); } });
+applyRoster();
 $('.mode').onclick = (e) => { const b = e.target.closest('button'); if (b) { mode = !!b.dataset.gear; show(); } };
 // 글꼴과 그림이 다 올 때까지 로딩 화면을 덮어 둔다. 일부가 안 와도 5초 뒤에는 연다.
 let turn = 0;
@@ -414,8 +459,56 @@ addEventListener('hashchange', () => {
   document.body.offsetHeight; // 새 테마의 글꼴을 요청하게 한다
   if (document.fonts.status === 'loading') { load.style.setProperty('--v', '20%'); load.classList.remove('done'); ready(); }
 });
+
+// 들어오면 3위, 2위, 1위 순서로 축하한다. 등수가 높을수록 폭죽이 크고 많다.
+const PARTY = { 1: { color: '#ffd23e', colors: ['#ffd23e', '#fff6c8', '#ff2447', '#4fd1ff', '#ff8fc7'], booms: 9, bits: 90 },
+  2: { color: '#dfe7f5', colors: ['#fff', '#b9c6dd', '#8fb4ff'], booms: 3, bits: 60 },
+  3: { color: '#f0a062', colors: ['#f0a062', '#ffd9b8', '#c96a2b'], booms: 1, bits: 50 } };
+const box = $('.party'), fx = $('.fx');
+let partyNo = 0;
+function party() {
+  const no = ++partyNo, top = people.filter((p) => p.ranked).slice(0, 3).reverse();
+  const canvas = box.querySelector('canvas'), g = canvas.getContext('2d');
+  const w = canvas.width = innerWidth, h = canvas.height = innerHeight;
+  let bits = [], time = 0, last, queue = top.flatMap((p, i) => {
+    const look = PARTY[place(p)];
+    return Array.from({ length: look.booms }, (_, n) => ({ at: i * 1.3 + n * .22, look, p: n ? null : p }));
+  });
+  const end = queue.at(-1)?.at + 2.6;
+  box.hidden = false;
+  requestAnimationFrame(function draw(now) {
+    if (no !== partyNo) return;
+    const dt = Math.min(.05, (now - (last ?? now)) / 1000);
+    last = now; time += dt;
+    while (queue[0]?.at <= time) {
+      const { look, p } = queue.shift();
+      if (p) box.lastChild.innerHTML = `<p class="p${place(p)}" style="--c:${look.color}">${av(p)}<b>${place(p)}위</b>${esc(p.name)}</p>`;
+      const x = w * (.15 + Math.random() * .7), y = h * (.15 + Math.random() * .35), power = Math.min(w, 900) * .6;
+      for (let n = 0; n < look.bits; n++) {
+        const a = Math.random() * 7, v = power * Math.sqrt(Math.random());
+        bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, a, s: 5 + Math.random() * 7, c: look.colors[n % look.colors.length], life: 1.6 + Math.random() });
+      }
+    }
+    g.clearRect(0, 0, w, h);
+    bits = bits.filter((b) => (b.life -= dt) > 0);
+    for (const b of bits) {
+      b.vx *= 1 - 1.8 * dt; b.vy = b.vy * (1 - 1.8 * dt) + 420 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += 6 * dt;
+      g.globalAlpha = Math.min(1, b.life * 2); g.fillStyle = b.c;
+      g.save(); g.translate(b.x, b.y); g.rotate(b.a); g.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); g.restore();
+    }
+    if (time < end) requestAnimationFrame(draw); else box.hidden = true;
+  });
+}
+// 켜고 끈 상태를 기억한다. 처음에는 기기에서 움직임을 줄이도록 설정한 사람에게만 꺼 둔다.
+let fxOn = localStorage.fx ? localStorage.fx === 'on' : !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const labelFx = () => { fx.innerHTML = `축하<span class="wide"> 효과</span> ${fxOn ? '켬' : '끔'}`; fx.setAttribute('aria-pressed', fxOn); };
+fx.onclick = () => {
+  fxOn = !fxOn; localStorage.fx = fxOn ? 'on' : 'off'; labelFx();
+  if (fxOn) party(); else { partyNo++; box.hidden = true; }
+};
+labelFx();
 show();
 say('불러오는 중', false);
-ready();
+ready().then(() => { if (fxOn) party(); });
 </script>
 </html>
