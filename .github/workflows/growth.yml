@@ -1,0 +1,21 @@
+name: 성장 곡선 목업 데이터
+on:
+  push:
+    branches: [growth-data]
+    paths: [growth.mjs]
+permissions:
+  contents: write
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: node growth.mjs
+        env:
+          NEXON_API_KEY: ${{ secrets.NEXON_API_KEY }}
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add growth.json.gz growth.log
+          git commit -m "성장 곡선 목업 데이터"
+          git push
