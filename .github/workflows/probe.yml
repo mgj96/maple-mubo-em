@@ -6,4 +6,7 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - run: curl -s https://mgj96.github.io/maple-mubo-em/data.json | gzip | base64 -w 3000 | sed 's/^/@@/'
+      - uses: actions/checkout@v7
+      - run: node probe.mjs
+        env:
+          NEXON_API_KEY: ${{ secrets.NEXON_API_KEY }}
