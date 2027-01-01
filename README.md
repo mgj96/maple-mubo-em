@@ -1,6 +1,6 @@
 # 너의 운빨은
 
-메이플스토리 캐릭터 여러 명의 해방무기와 전체 장비를 주스탯 환산 점수로 비교하는 페이지입니다. 페이지는 GitHub가, 새 닉네임 조회는 Cloudflare Worker가 맡습니다. 따로 관리할 서버나 DB는 없습니다.
+메이플스토리 캐릭터 여러 명의 해방무기와 전체 장비를 주스탯 환산 점수로 비교하고, 해방무기의 운빨을 확률로 보여 주는 페이지입니다. 페이지는 GitHub가, 새 닉네임 조회는 Cloudflare Worker가 맡습니다. 따로 관리할 서버나 DB는 없습니다.
 
 **보러 가기: https://mgj96.github.io/maple-mubo-em/**
 
@@ -56,6 +56,7 @@ sequenceDiagram
 | --- | --- | --- |
 | 기본 명단 | [`build.mjs`](build.mjs)의 `NAMES` | "기본 명단에 ○○ 추가해줘" |
 | 점수 공식, 1추 판정 | [`score.js`](score.js)의 `WEIGHT`, `SCOUTER`, `flameTier` | "보공 가중치를 ○○으로 바꿔줘" |
+| 운빨 확률표 | [`score.js`](score.js)의 `LEGENDARY`부터 `FLAME`까지 | "운빨 확률표를 넥슨 표대로 갱신해줘" |
 | 테마 모양 | [`index.html`](index.html)의 `.d1`~`.d10`과 `DESIGNS` | "7번 테마에서 ○○ 바꿔줘" |
 | 처음 나오는 테마 | [`index.html`](index.html)의 `MAIN` | "첫 화면을 3번 테마로 해줘" |
 | 대전 모드의 공격 동작, 배경 | [`battle.js`](battle.js)의 `ATTACKS`, `dojo` | "대전 공격 동작을 ○○으로 바꿔줘" |
@@ -190,7 +191,7 @@ flowchart TD
 | 파일 | 하는 일 |
 | --- | --- |
 | `build.mjs` | 넥슨 API에서 데이터를 받아 `dist` 폴더에 페이지를 만듭니다. |
-| `score.js` | 환산 점수를 계산하고 가장 센 프리셋을 고릅니다. |
+| `score.js` | 환산 점수와 운빨 확률을 계산하고 가장 센 프리셋을 고릅니다. |
 | `index.html` | 화면과 10개 테마입니다. |
 | `battle.js` | 격투게임 테마의 대전 모드입니다. |
 | `person.js` | 넥슨 응답을 화면에서 쓰는 모양으로 줄입니다. |

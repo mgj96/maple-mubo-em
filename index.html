@@ -47,7 +47,7 @@ h2, h3, h4 { font-weight: inherit; font-size: inherit; }
   position: relative; z-index: 50; display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; padding: 16px 16px 4px; color: var(--fg); font: var(--ft); }
 .mode, .theme > button, .tools > button, .menu, .roster { border-radius: var(--r); background: var(--bg); box-shadow: var(--sh); }
 .mode { grid-column: 2; display: flex; gap: 4px; padding: 5px; }
-.mode button { width: 128px; height: 40px; white-space: nowrap; } .theme > button { width: 184px; height: 50px; justify-content: center; }
+.mode button { min-width: 128px; height: 40px; white-space: nowrap; } .theme > button { width: 184px; height: 50px; justify-content: center; }
 .mode button, .menu a { padding: 0 12px; border-radius: max(0px, var(--r) - 4px); }
 .mode button[aria-pressed=true], .menu a[aria-current], .menu a:hover, .theme > button:hover, .tools > button:hover { background: var(--on); color: var(--on-fg); }
 .theme { position: relative; grid-column: 3; justify-self: end; }
@@ -85,7 +85,7 @@ h2, h3, h4 { font-weight: inherit; font-size: inherit; }
 .d8 .menu a + a { border-top: 1px dashed #aaa; }
 .d9 .head { --bg: #f1edff; --fg: #4a3a9c; --on: #7a5cff; --on-fg: #fff; --r: 24px; --sh: 8px 10px 22px #8a7cc74d, -6px -6px 16px #fff, inset -4px -5px 10px #b9a9ff55, inset 4px 4px 8px #fff; --ft: 17px/1.2 "Jua", sans-serif; }
 .d10 .head { --bg: linear-gradient(#3a3e48, #15171c); --on: linear-gradient(#fff 20%, #aab2c0 50%, #e6ebf4); --on-fg: #111; --r: 12px; --sh: inset 0 1px 0 #fff6, 0 0 0 1px #6c7482, 0 10px 24px #000; }
-@media (max-width: 860px) { .head { grid-template-columns: 2fr 1fr; } .tools > button { flex: 1; width: auto; } .tools .fx { width: 104px; } .theme { grid-area: 1 / 2; justify-self: stretch; } .theme > button { width: 100%; } .mode { grid-area: 2 / 1 / 3 / 3; justify-self: center; } .wide { display: none; } }
+@media (max-width: 860px) { .head { grid-template-columns: 2fr 1fr; } .tools > button { flex: 1; width: auto; } .tools .fx { width: 104px; } .theme { grid-area: 1 / 2; justify-self: stretch; } .theme > button { width: 100%; } .mode { grid-area: 2 / 1 / 3 / 3; } .mode button { flex: auto; min-width: 0; padding: 0 4px; } .wide { display: none; } }
 :focus-visible { outline: 3px solid #4af; outline-offset: 2px; }
 
 /* 1 네온 아케이드 */
@@ -210,7 +210,7 @@ h2, h3, h4 { font-weight: inherit; font-size: inherit; }
 @media (max-width: 860px) {
   .opts, .d2 .box:first-child .opts, .d3 details .opts { grid-template-columns: 1fr !important; gap: 10px !important; }
   .d1 { .crt { margin: 18px; padding: 28px 14px; } summary { grid-template-columns: 40px 50px 1fr auto; gap: 8px; --s: 50px; } .fl { display: none; } .rk, .sc { font-size: 12px; } .nm { font-size: 20px; } }
-  .d2 { .bento { grid-template-columns: 1fr 1fr; } .box:first-child { --s: 240px; } .box:first-child .nm { font-size: 36px; } .box:first-child .sc { font-size: 44px; } .nm { font-size: 22px; } .sc { font-size: 24px; } }
+  .d2 { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } .box:first-child { --s: 240px; } .box:first-child .nm { font-size: 36px; } .box:first-child .sc { font-size: 44px; } .nm { font-size: 22px; } .sc { font-size: 24px; } }
   .d3 { .wrap { grid-template-columns: minmax(0, 1fr); } .hero { position: static; --s: 190px; } summary { grid-template-columns: 34px 60px 1fr auto; gap: 8px; --s: 60px; } summary .sc { font-size: 20px; } }
   .d5 { .pod { gap: 6px; } .st { --s: 110px; } .st:nth-child(2) { --s: 150px; } .blk { padding: 12px 6px; height: calc(var(--h) - 260px); } .blk .opts { display: none; } .nm { font-size: 17px; } .sc { font-size: 16px; } }
   .d6 { .sheet { padding: 14px 14px 0; } .mast { flex-direction: column; gap: 0; } summary { grid-template-columns: 34px 1fr auto; } .rk { font-size: 12px; } .opts { padding-left: 10px; } summary .av { --s: 110px; } .un .nm { -webkit-text-stroke-width: 1px; } }
@@ -218,6 +218,10 @@ h2, h3, h4 { font-weight: inherit; font-size: inherit; }
   .d9 { summary { grid-template-columns: 52px 1fr; } .rk { width: 50px; height: 50px; } .lane { grid-column: 1 / -1; } }
   .d10 { .disc { width: 210px; margin-left: -105px; transform: translateX(calc(var(--o) * 60px + var(--sg) * 60px)) translateZ(calc(var(--ab) * -130px)) rotateY(calc(var(--sg) * -52deg)); } .now .sc { font-size: 54px; } .ar.l { left: 8px; } .ar.r { right: 8px; } }
 }
+/* 운빨 기준: "상위 0.0099%"가 점수보다 길어서 글자를 줄이고, 작은 칸에도 부분별 확률을 적는다 */
+.luck .sc { white-space: nowrap; } .lk { display: block; }
+.luck { &.d1 .sc { font-size: 13px; } &.d3 .hero .sc { font-size: 40px; } &.d3 summary .sc { font-size: 21px; } &.d4 .hd { gap: 8px; white-space: nowrap; } &.d4 .hd .sc { font-size: 18px; } &.d4 .ft span:last-child { white-space: nowrap; } &.d7 .info .sc { font-size: 50px; } &.d7 .ros button { height: 206px; } &.d10 .disc > span { --s: 160px; } }
+@media (max-width: 860px) { .luck { &.d1 .sc { font-size: 10px; } &.d3 summary .sc { font-size: 16px; } &.d5 .pod { font-size: 12px; } &.d5 .pod .sc { font-size: 14px; } &.d6 .nm { font-size: 28px; } &.d6 .sc small { white-space: normal; } &.d5 .pod { gap: 3px; } &.d7 .ros button { height: 184px; } &.d10 .now .sc { font-size: 44px; } } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
 /* 로딩 화면: 글꼴·데이터·그림이 준비될 때까지 전체를 덮는다 */
 .load { position: fixed; inset: 0; z-index: 99; display: grid; place-content: center; justify-items: center; gap: 16px; background: #10131f; color: #fff; font: 700 16px/1.5 system-ui, sans-serif; text-align: center; }
@@ -237,23 +241,27 @@ const failed = () => { if (!document.body.className) say('불러오지 못했습
 addEventListener('error', failed);
 setTimeout(failed, 15000);
 </script>
-<div class="head"><div class="tools"><button class="who" aria-expanded="false" aria-controls="roster"></button><button class="fight"></button><button class="fx">축하 효과</button><form class="roster" id="roster" aria-label="명단" hidden></form></div><nav class="mode" aria-label="비교 방식"><button data-gear="">무기 기준</button><button data-gear="1">전체 장비 기준</button></nav><div class="theme"><button aria-expanded="false" aria-controls="menu"><span><span class="wide">다른 </span>테마<span class="wide">로 보기</span></span></button><nav class="menu" id="menu" aria-label="테마" hidden></nav></div></div>
+<div class="head"><div class="tools"><button class="who" aria-expanded="false" aria-controls="roster"></button><button class="fight"></button><button class="fx">축하 효과</button><form class="roster" id="roster" aria-label="명단" hidden></form></div><nav class="mode" aria-label="비교 방식"><button data-mode="">무기 기준</button><button data-mode="gear">전체 장비 기준</button><button data-mode="luck">운빨 기준</button></nav><div class="theme"><button aria-expanded="false" aria-controls="menu"><span><span class="wide">다른 </span>테마<span class="wide">로 보기</span></span></button><nav class="menu" id="menu" aria-label="테마" hidden></nav></div></div>
 <main id="stage"></main>
 <div class="party" aria-hidden="true" hidden><canvas></canvas><div></div></div>
 <div id="more"></div>
 <script type="module" onerror="failed()">
-import { esc, sum, num, GRADES, updated, everyone, people, choose, measure, weaponOf, lineScore, addLines, gearPart, setCounts, flameText, byGear, compare, best, place, FORMULA } from './score.js';
+import { esc, sum, num, GRADES, updated, everyone, people, choose, measure, weaponOf, lineScore, addLines, gearPart, setCounts, flameText, byGear, byLuck, compare, best, place, totalText, percentText, FORMULA } from './score.js';
 import { toPerson } from './person.js';
 import { openBattle, closeBattle } from './battle.js';
 
 const LOOKUP = 'https://maple-mubo-lookup.akrhkdwp2789.workers.dev/'; // 닉네임을 조회해 주는 Cloudflare Worker 주소 (worker 폴더). 비우면 닉네임 입력 칸이 나오지 않는다.
 
 const $ = (q) => document.querySelector(q);
-const rank = (p) => (p.ranked ? place(p) : '미해방');
+const OUT = (p) => (p.liberated ? '계산 제외' : '미해방');
+const rank = (p) => (p.ranked ? place(p) : OUT(p));
 const un = (p) => (p.ranked ? '' : ' un');
 const av = (p) => `<span class="av"><img src="${esc(p.image)}" alt=""></span>`;
 const wp = (p) => `<img class="wp" src="${esc(p.weapon.icon)}" alt="">`;
-const fl = (p) => (byGear ? `프리셋 ${p.bestPreset}` : flameText(p, p.weapon));
+const LUCK = ['잠재', '에디', '추옵'];
+const lucks = (p) => (byLuck && p.luck ? p.luck.parts.map((q, i) => `${LUCK[i]}\u00a0${percentText(q)}`) : []);
+const fl = (p) => (byGear ? `프리셋 ${p.bestPreset}` : lucks(p).join(', ') || flameText(p, p.weapon));
+const luckList = (p) => (byLuck ? `<span class="lk">${lucks(p).join('<br>')}</span>` : ''); // 이름을 눌러야 옵션이 나오는 테마의 작은 칸
 // 전체 장비 기준일 때 보여 줄 부위 묶음. 나머지 부위는 장신구의 '그 외'로 센다.
 const PARTS = { 무기류: { 무기: ['무기'], 보조무기: ['보조무기'], 엠블렘: ['엠블렘'] },
   방어구: { '모자·상의·하의': ['모자', '상의', '하의'], '장갑·신발': ['장갑', '신발'], '망토·어깨': ['망토', '어깨장식'] },
@@ -266,45 +274,49 @@ const gearOpts = (p) => {
   return groups.map(([name, lines]) => group(name, '환산 기여', lines, full, name === '장신구' ? 5 : 3)).join('');
 };
 const short = (l) => l.replace(/^캐릭터 기준 | \(최대 \d+레벨\)$|^공격 시 (?=\d)/g, '');
-const group = (name, grade, lines, full = 40, rows = 3) => `<section class="og${GRADES[grade] ? ` ${GRADES[grade]}` : ''}"><h4>${name}<span>${esc(grade ?? '')}</span></h4><ul>${lines.map(([text, s]) => `<li class="${s ? '' : 'miss'}" style="--p:${Math.min(100, s / full)}%"><span title="${esc(text)}">${esc(short(text))}</span><b>${s ? num(s) : '-'}</b></li>`).join('')}${'<li class="pad">-</li>'.repeat(Math.max(0, rows - lines.length))}</ul></section>`;
-const opts = (p) => { if (byGear) return `<div class="opts">${gearOpts(p)}</div>`; const w = p.weapon, f = (l) => [l, lineScore(p, l)]; return `<div class="opts">${group('잠재', w.grade, w.pot.map(f))}${group('에디셔널', w.addGrade, w.addPot.map(f))}${group('추옵', fl(p), addLines(p, w), 40, 5)}</div>`; };
+const group = (name, grade, lines, full = 40, rows = 3, note = grade) => `<section class="og${GRADES[grade] ? ` ${GRADES[grade]}` : ''}"><h4>${name}<span>${esc(note ?? '')}</span></h4><ul>${lines.map(([text, s]) => `<li class="${s ? '' : 'miss'}" style="--p:${Math.min(100, s / full)}%"><span title="${esc(text)}">${esc(short(text))}</span><b>${s ? num(s) : '-'}</b></li>`).join('')}${'<li class="pad">-</li>'.repeat(Math.max(0, rows - lines.length))}</ul></section>`;
+const opts = (p) => {
+  if (byGear) return `<div class="opts">${gearOpts(p)}</div>`;
+  const w = p.weapon, f = (l) => [l, lineScore(p, l)], note = (i, text) => (byLuck && p.luck ? `확률 ${percentText(p.luck.parts[i])}` : text);
+  return `<div class="opts">${group('잠재', w.grade, w.pot.map(f), 40, 3, note(0, w.grade))}${group('에디셔널', w.addGrade, w.addPot.map(f), 40, 3, note(1, w.addGrade))}${group('추옵', '', addLines(p, w), 40, 5, note(2, flameText(p, w)))}</div>`;
+};
 const each = (f, list = people) => list.map(f).join('');
 const day = new Date(updated).toLocaleDateString('ko-KR');
 const NEON = ['#ffe94a', '#ff6bc1', '#4dff9d', '#27f5ff', '#ff9a4a', '#b78bff', '#ff6b6b', '#9aa3b8'];
 const PASTEL = ['#ffcf4a', '#ff9fbf', '#8fdcc0', '#9fc4ff', '#ffb38a', '#c9b0ff', '#b9e27c', '#cfcbe0'];
 
 const DESIGNS = [
-  ['네온 아케이드', () => `<div class="crt"><p class="hi">HIGH SCORES</p>${each((p, i) => `<details style="--c:${NEON[i % 8]}"><summary><span class="rk">${p.ranked ? ['1ST', '2ND', '3RD'][place(p) - 1] ?? `${place(p)}TH` : '<small>미해방</small>'}</span>${av(p)}<span class="nm">${esc(p.name)}<small>${esc(p.weapon.name)}</small></span><span class="fl">${fl(p)}</span><span class="sc">${num(p.total)}</span></summary>${opts(p)}</details>`)}</div>`],
-  ['네오브루탈 벤토', () => `<div class="tick" aria-hidden="true"><div>${each((p) => `${rank(p)}${p.ranked ? '위' : ''} ${esc(p.name)} ${num(p.total)} ★ ${fl(p)} ★ `).repeat(2)}</div></div><div class="bento">${each((p, i) => `<article class="box${un(p)}" style="--c:${['#d7ff3e', '#ff8fc7', '#5ee0ff', '#ffb52e', '#6dffa8', '#ffe14d', '#ff9c7a', '#ddd'][i % 8]}"><span class="rk">${rank(p)}</span><div class="top">${av(p)}<div><h2 class="nm">${esc(p.name)}</h2><span class="tag">${fl(p)}</span><div class="sc">${num(p.total)}</div><div>${esc(p.weapon.name)}</div></div></div>${opts(p)}</article>`)}</div>`],
-  ['오로라 글래스', () => { const [a, ...rest] = people; return `<div><i class="blob"></i><i class="blob"></i><i class="blob"></i></div><div class="wrap"><article class="hero glass">${av(a)}<p>현재 1위, ${esc(a.job)}</p><h2>${esc(a.name)}</h2><div class="sc">${num(a.total)}</div><p>${esc(a.weapon.name)}</p>${opts(a)}</article><div>${each((p) => `<details class="glass"><summary><span class="rk${un(p)}">${rank(p)}</span>${av(p)}<span class="nm">${esc(p.name)}<small>${esc(p.weapon.name)}, ${fl(p)}</small><span class="bar" style="display:block"><i style="width:${p.total / best * 100}%"></i></span></span><span class="sc">${num(p.total)}</span></summary>${opts(p)}</details>`, rest)}</div></div>`; }],
-  ['홀로그램 카드', () => `<div class="deck">${each((p, i) => `<article class="card" style="--f:${p.ranked ? ['linear-gradient(135deg,#ffe27a,#b8860b,#fff3c0,#c9982b)', 'linear-gradient(135deg,#fff,#9aa4b5,#fff,#8a94a5)', 'linear-gradient(135deg,#ffc59a,#a55a2a,#ffe0c8,#b56a3a)'][place(p) - 1] ?? '#3b5bdb' : '#777'};--g:${PASTEL[i % 8]}"><div class="in"><div class="hd"><h2>${esc(p.name)}</h2><span class="sc">${num(p.total)}</span></div><div class="art">${av(p)}${wp(p)}</div><p class="sub">${esc(p.job)} Lv.${p.level}, ${esc(p.weapon.name)}</p>${opts(p)}<div class="ft"><span>${fl(p)}</span><span>No. ${rank(p)}</span></div></div><div class="holo"></div></article>`)}</div>`,
+  ['네온 아케이드', () => `<div class="crt"><p class="hi">HIGH SCORES</p>${each((p, i) => `<details style="--c:${NEON[i % 8]}"><summary><span class="rk">${p.ranked ? ['1ST', '2ND', '3RD'][place(p) - 1] ?? `${place(p)}TH` : `<small>${OUT(p)}</small>`}</span>${av(p)}<span class="nm">${esc(p.name)}<small>${byLuck ? fl(p) : esc(p.weapon.name)}</small></span><span class="fl">${byLuck ? esc(p.weapon.name) : fl(p)}</span><span class="sc">${totalText(p)}</span></summary>${opts(p)}</details>`)}</div>`],
+  ['네오브루탈 벤토', () => `<div class="tick" aria-hidden="true"><div>${each((p) => `${rank(p)}${p.ranked ? '위' : ''} ${esc(p.name)} ${totalText(p)} ★ ${fl(p)} ★ `).repeat(2)}</div></div><div class="bento">${each((p, i) => `<article class="box${un(p)}" style="--c:${['#d7ff3e', '#ff8fc7', '#5ee0ff', '#ffb52e', '#6dffa8', '#ffe14d', '#ff9c7a', '#ddd'][i % 8]}"><span class="rk">${rank(p)}</span><div class="top">${av(p)}<div><h2 class="nm">${esc(p.name)}</h2><span class="tag">${fl(p)}</span><div class="sc">${totalText(p)}</div><div>${esc(p.weapon.name)}</div></div></div>${opts(p)}</article>`)}</div>`],
+  ['오로라 글래스', () => { const [a, ...rest] = people; return `<div><i class="blob"></i><i class="blob"></i><i class="blob"></i></div><div class="wrap"><article class="hero glass">${av(a)}<p>현재 1위, ${esc(a.job)}</p><h2>${esc(a.name)}</h2><div class="sc">${totalText(a)}</div><p>${esc(a.weapon.name)}</p>${opts(a)}</article><div>${each((p) => `<details class="glass"><summary><span class="rk${un(p)}">${rank(p)}</span>${av(p)}<span class="nm">${esc(p.name)}<small>${esc(p.weapon.name)}, ${fl(p)}</small><span class="bar" style="display:block"><i style="width:${p.total / best * 100}%"></i></span></span><span class="sc">${totalText(p)}</span></summary>${opts(p)}</details>`, rest)}</div></div>`; }],
+  ['홀로그램 카드', () => `<div class="deck">${each((p, i) => `<article class="card" style="--f:${p.ranked ? ['linear-gradient(135deg,#ffe27a,#b8860b,#fff3c0,#c9982b)', 'linear-gradient(135deg,#fff,#9aa4b5,#fff,#8a94a5)', 'linear-gradient(135deg,#ffc59a,#a55a2a,#ffe0c8,#b56a3a)'][place(p) - 1] ?? '#3b5bdb' : '#777'};--g:${PASTEL[i % 8]}"><div class="in"><div class="hd"><h2>${esc(p.name)}</h2><span class="sc">${totalText(p)}</span></div><div class="art">${av(p)}${wp(p)}</div><p class="sub">${esc(p.job)} Lv.${p.level}, ${esc(p.weapon.name)}</p>${opts(p)}<div class="ft"><span>${fl(p)}</span><span>No. ${rank(p)}</span></div></div><div class="holo"></div></article>`)}</div>`,
     () => document.querySelectorAll('.card').forEach((c) => {
       c.onpointermove = (e) => { const r = c.getBoundingClientRect(); c.style.setProperty('--x', ((e.clientX - r.left) / r.width - .5) * 24); c.style.setProperty('--y', ((e.clientY - r.top) / r.height - .5) * 18); };
       c.onpointerleave = () => { c.style.setProperty('--x', 0); c.style.setProperty('--y', 0); };
     })],
-  ['콘서트 시상대', () => { const [a, b, c, ...rest] = people; return `<div class="show"><i class="beam"></i><i class="beam b"></i><i class="beam c"></i><div class="pod">${each(([p, h]) => !p ? '<i></i>' : `<article class="st" style="--h:${h}px">${av(p)}<div class="blk"><div class="rk">${rank(p)}</div><h2 class="nm">${esc(p.name)}</h2><div class="sc">${num(p.total)}</div><div>${fl(p)}</div>${opts(p)}</div></article>`, [[b, 490], [a, 560], [c, 440]])}</div></div><div class="crowd">${each((p) => `<details><summary>${av(p)}<div>${rank(p)}${p.ranked ? '위' : ''}</div><h2 class="nm">${esc(p.name)}</h2><div class="sc">${num(p.total)}</div><div>${fl(p)}</div></summary>${opts(p)}</details>`, rest)}</div>`; }],
-  ['스트리트 포스터', () => `<div class="sheet"><div class="mast"><span>${day}</span></div>${each((p) => `<details class="${un(p)}"><summary><span class="rk">${rank(p)}</span><span class="nm">${esc(p.name)}</span>${av(p)}<span class="sc">${num(p.total)}<small>${fl(p)}</small></span></summary>${opts(p)}</details>`)}</div>`],
-  ['격투게임 캐릭터 선택', () => `<div class="vs"></div><div class="ros">${each((p, i) => `<button data-i="${i}">${av(p)}<small>${esc(p.name)}<b>${p.ranked ? `${place(p)}위` : '미해방'} ${num(p.total)}</b></small></button>`)}</div>`,
+  ['콘서트 시상대', () => { const [a, b, c, ...rest] = people; return `<div class="show"><i class="beam"></i><i class="beam b"></i><i class="beam c"></i><div class="pod">${each(([p, h]) => !p ? '<i></i>' : `<article class="st" style="--h:${h}px">${av(p)}<div class="blk"><div class="rk">${rank(p)}</div><h2 class="nm">${esc(p.name)}</h2><div class="sc">${totalText(p)}</div><div>${fl(p)}</div>${opts(p)}</div></article>`, [[b, 490], [a, 560], [c, 440]])}</div></div><div class="crowd">${each((p) => `<details><summary>${av(p)}<div>${rank(p)}${p.ranked ? '위' : ''}</div><h2 class="nm">${esc(p.name)}</h2><div class="sc">${totalText(p)}</div><div>${fl(p)}</div></summary>${opts(p)}</details>`, rest)}</div>`; }],
+  ['스트리트 포스터', () => `<div class="sheet"><div class="mast"><span>${day}</span></div>${each((p) => `<details class="${un(p)}"><summary><span class="rk">${rank(p)}</span><span class="nm">${esc(p.name)}</span>${av(p)}<span class="sc">${totalText(p)}<small>${fl(p)}</small></span></summary>${opts(p)}</details>`)}</div>`],
+  ['격투게임 캐릭터 선택', () => `<div class="vs"></div><div class="ros">${each((p, i) => `<button data-i="${i}">${av(p)}<small>${esc(p.name)}<b>${p.ranked ? `${place(p)}위` : OUT(p)} ${totalText(p)}</b>${luckList(p)}</small></button>`)}</div>`,
     () => {
       const pick = (i) => {
         const p = people[i];
-        $('.vs').innerHTML = `<div class="big" data-rk="${p.ranked ? place(p) : ''}">${av(p)}<p>${esc(p.job)} Lv.${p.level}</p><h2>${esc(p.name)}</h2></div><div class="info"><div class="sc">${num(p.total)}</div><div class="w">${wp(p)}${esc(p.weapon.name)}</div>${opts(p)}</div>`;
+        $('.vs').innerHTML = `<div class="big" data-rk="${p.ranked ? place(p) : ''}">${av(p)}<p>${esc(p.job)} Lv.${p.level}</p><h2>${esc(p.name)}</h2></div><div class="info"><div class="sc">${totalText(p)}</div><div class="w">${wp(p)}${esc(p.weapon.name)}</div>${opts(p)}</div>`;
         document.querySelectorAll('.ros button').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.i === i));
         showGear(i);
       };
       document.querySelectorAll('.ros button').forEach((b) => b.onclick = () => pick(+b.dataset.i));
       pick(0);
     }],
-  ['해방 영수증', () => `<div class="line">${each((p, i) => `<article class="hang" style="--r:${[-2, 1.4, -.8, 2.2, 1, -1.8, .7, -1.2][i % 8]}deg"><div class="rc"><header>${av(p)}<h2>${esc(p.name)}</h2><p>${esc(p.job)} Lv.${p.level}</p><p>${esc(p.weapon.name)} ★${p.weapon.star}</p><p>${day}</p></header>${opts(p)}<div class="tot"><span>${byGear ? '전체 환산' : '무기 환산'}</span><b>${num(p.total)}</b></div><div class="code"></div></div><span class="stamp">${p.ranked ? `${place(p)}위${byGear ? '' : ' 해방'}` : '미해방'}</span></article>`)}</div>`],
-  ['클레이 레이스', () => `<div class="track">${each((p, i) => `<details style="--c:${PASTEL[i % 8]};--w:${p.total / best}"><summary><span class="rk${un(p)}">${rank(p)}</span><span class="nm">${esc(p.name)}<small>${fl(p)}</small></span><span class="lane"><span class="run"><b>${num(p.total)}</b>${av(p)}</span></span></summary>${opts(p)}</details>`)}</div>`],
-  ['크롬 커버플로', () => `<div class="flow"><button class="ar l" aria-label="이전 캐릭터">←</button><button class="ar r" aria-label="다음 캐릭터">→</button>${each((p, i) => `<button class="disc" data-i="${i}" aria-label="${esc(p.name)}"><span><span class="rk${un(p)}">${rank(p)}</span>${av(p)}<span class="nm">${esc(p.name)}</span><span>${esc(p.job)}</span></span></button>`)}</div><div class="now"></div>`,
+  ['해방 영수증', () => `<div class="line">${each((p, i) => `<article class="hang" style="--r:${[-2, 1.4, -.8, 2.2, 1, -1.8, .7, -1.2][i % 8]}deg"><div class="rc"><header>${av(p)}<h2>${esc(p.name)}</h2><p>${esc(p.job)} Lv.${p.level}</p><p>${esc(p.weapon.name)} ★${p.weapon.star}</p><p>${day}</p></header>${opts(p)}<div class="tot"><span>${byGear ? '전체 환산' : byLuck ? '운빨' : '무기 환산'}</span><b>${totalText(p)}</b></div><div class="code"></div></div><span class="stamp">${p.ranked ? `${place(p)}위${byGear || byLuck ? '' : ' 해방'}` : OUT(p)}</span></article>`)}</div>`],
+  ['클레이 레이스', () => `<div class="track">${each((p, i) => `<details style="--c:${PASTEL[i % 8]};--w:${p.total / best}"><summary><span class="rk${un(p)}">${rank(p)}</span><span class="nm">${esc(p.name)}<small>${fl(p)}</small></span><span class="lane"><span class="run"><b>${totalText(p)}</b>${av(p)}</span></span></summary>${opts(p)}</details>`)}</div>`],
+  ['크롬 커버플로', () => `<div class="flow"><button class="ar l" aria-label="이전 캐릭터">←</button><button class="ar r" aria-label="다음 캐릭터">→</button>${each((p, i) => `<button class="disc" data-i="${i}" aria-label="${esc(p.name)}"><span><span class="rk${un(p)}">${rank(p)}</span>${av(p)}<span class="nm">${esc(p.name)}</span><span>${esc(p.job)}</span>${luckList(p)}</span></button>`)}</div><div class="now"></div>`,
     () => {
       let at = 0;
       const go = (i) => {
         at = (i + people.length) % people.length;
         document.querySelectorAll('.disc').forEach((d, n) => { const half = people.length / 2, o = (n - at + people.length + half) % people.length - half; d.style.cssText = `--o:${o};--ab:${Math.abs(o)};--sg:${Math.sign(o)}`; });
         const p = people[at];
-        $('.now').innerHTML = `<div class="sc">${num(p.total)}</div><p>${esc(p.weapon.name)}, ${fl(p)}</p>${opts(p)}`;
+        $('.now').innerHTML = `<div class="sc">${totalText(p)}</div><p>${esc(p.weapon.name)}, ${fl(p)}</p>${opts(p)}`;
         showGear(at);
       };
       document.querySelectorAll('.disc').forEach((d) => d.onclick = () => go(+d.dataset.i));
@@ -400,17 +412,17 @@ const openMenu = (open) => { menu.hidden = !open; opener.setAttribute('aria-expa
 addEventListener('click', (e) => openMenu(opener.contains(e.target) && menu.hidden));
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { openMenu(false); opener.focus(); } });
 const current = () => (DESIGNS[location.hash.slice(1) - 1] ? +location.hash.slice(1) : MAIN);
-let mode = false, fighting = false;
+let mode = '', fighting = false;
 const fight = $('.fight');
 function show(first) {
   compare(mode);
   const count = people.length; // 캐릭터 칸은 한 줄에 10명까지, 인원이 적어도 너무 커지지 않게 6칸은 둔다
   document.body.style.cssText = `--cols:${Math.max(6, Math.ceil(count / Math.ceil(count / 10)))};--cols-s:${count > 9 ? 4 : 3}`;
-  document.querySelectorAll('.mode button').forEach((b) => b.setAttribute('aria-pressed', !!b.dataset.gear === mode));
+  document.querySelectorAll('.mode button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode));
   more.querySelector('.names').innerHTML = each((p, i) => `<button data-i="${i}">${esc(p.name)}</button>`);
   const n = current();
   const [, html, after] = DESIGNS[n - 1];
-  document.body.className = `d${n}`;
+  document.body.className = `d${n}${byLuck ? ' luck' : ''}`;
   closeBattle();
   fighting &&= n === FIGHT && people.length > 1;
   fight.textContent = fighting ? '대전 나가기' : '대전 모드'; fight.setAttribute('aria-pressed', fighting); fight.disabled = people.length < 2;
@@ -491,7 +503,7 @@ if (LOOKUP) {
   await Promise.race([Promise.allSettled(extra.map(lookup)), new Promise((done) => setTimeout(done, 5000))]);
 }
 applyRoster();
-$('.mode').onclick = (e) => { const b = e.target.closest('button'); if (b) { mode = !!b.dataset.gear; show(); } };
+$('.mode').onclick = (e) => { const b = e.target.closest('button'); if (b) { mode = b.dataset.mode; show(); } };
 // 글꼴과 그림이 다 올 때까지 로딩 화면을 덮어 둔다. 일부가 안 와도 5초 뒤에는 연다.
 let turn = 0;
 async function ready() {

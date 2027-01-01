@@ -1,5 +1,5 @@
 // 격투게임 테마의 대전 모드: 고른 두 사람이 자기 캐릭터 도트로 싸우고, 환산이 높은 쪽이 이긴다.
-import { esc, num, sum, people, lineScore, addLines, byGear, gearPart } from './score.js';
+import { esc, num, sum, people, lineScore, addLines, byGear, byLuck, totalText, percentText, gearPart } from './score.js';
 
 const STYLE = `
 :host { display: block; color: #fff; font: 16px/1.4 Galmuri11, monospace; word-break: keep-all; -webkit-font-smoothing: none; }
@@ -122,7 +122,7 @@ function battle(ring, pair, G) {
     await Promise.all(f.map((c) => move(c, -c.dir * GAP / 2, 500, 'walk')));
     // 점수가 큰 옵션 5개로 한 대씩 번갈아 때린다. 가장 큰 옵션이 마무리다.
     const hits = G.map((gr) => gr.flatMap(([, lines]) => lines).filter(([, v]) => v > 0).sort((a, b) => a[1] - b[1]).slice(-5));
-    const keep = draw ? 0 : Math.min(.85, .12 + 3 * (1 - totals[1 - w] / totals[w])); // 이긴 쪽에 남는 체력: 환산 차이가 클수록 많다
+    const keep = draw ? 0 : Math.min(.85, .12 + 3 * (1 - totals[1 - w] / totals[w])); // 이긴 쪽에 남는 체력: 차이가 클수록 많다
     const after = (i, k) => 1 - (1 - (i === w ? 0 : keep)) * sum(hits[i].slice(0, k + 1), (h) => h[1]) / sum(hits[i], (h) => h[1]);
     const rounds = Math.max(...hits.map((h) => h.length));
     for (let r = 0; r < rounds; r++) for (const i of [1 - w, w]) {
@@ -133,7 +133,8 @@ function battle(ring, pair, G) {
     if (!draw) hp(1 - w, 0);
     await wait(700);
     const p = pair[w], lose = pair[1 - w]; S.end = !draw; f[w].pose = draw ? 'down' : 'win'; if (draw) f[1 - w].pose = 'down';
-    ring.insertAdjacentHTML('beforeend', `<div class="end"><div class="ko n ol">${draw ? 'DRAW' : 'K.O.!'}</div><div class="name"><small>${draw ? '환산이 똑같습니다' : `${esc(lose.name)}보다 ${num(totals[w] - totals[1 - w])} 높음`}</small>${draw ? '무승부' : `${esc(p.name)} 승리`}</div></div>`);
+    const versus = draw ? `${byLuck ? '운빨이' : '환산이'} 똑같습니다` : !byLuck ? `${esc(lose.name)}보다 ${num(totals[w] - totals[1 - w])} 높음` : lose.luck ? `${esc(lose.name)}보다 ${(lose.luck.chance / p.luck.chance).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}배 드문 운` : `상대는 계산 제외`;
+    ring.insertAdjacentHTML('beforeend', `<div class="end"><div class="ko n ol">${draw ? 'DRAW' : 'K.O.!'}</div><div class="name"><small>${versus}</small>${draw ? '무승부' : `${esc(p.name)} 승리`}</div></div>`);
   })().catch((e) => { if (e) throw e; });
   return { stop() { S.alive = false; S.wake?.(); }, skip() { if (S.ready) { S.fast = true; say(''); S.wake?.(); } } };
 }
@@ -148,10 +149,12 @@ export function openBattle(host, first) {
   const draw = () => {
     closeBattle();
     const G = pair.map(byGear ? gearGroups : weaponGroups), tot = ([, lines]) => sum(lines, ([, v]) => v);
-    const hud = (p, i) => `<div><div class="hp"><i></i></div><button class="who ol" data-side="${i}" aria-pressed="${side === i}"><span><em>${i + 1}P</em> ${esc(p.name)}</span><b class="n">${num(p.total)}</b></button></div>`;
-    const col = (a, b) => `<ul class="${tot(a) > tot(b) ? 'win' : ''}"><b>${num(tot(a))}</b>${a[1].map(([t]) => `<li>${esc(t)}</li>`).join('')}</ul>`;
+    const hud = (p, i) => `<div><div class="hp"><i></i></div><button class="who ol" data-side="${i}" aria-pressed="${side === i}"><span><em>${i + 1}P</em> ${esc(p.name)}</span><b class="n">${totalText(p)}</b></button></div>`;
+    // 운빨 기준이면 묶음의 점수 대신 확률을 견준다 (확률이 낮은 쪽이 이긴다)
+    const odds = (side, i) => pair[side].luck?.parts[i];
+    const col = (side, i) => { const a = G[side][i], b = G[1 - side][i], win = byLuck ? odds(side, i) < (odds(1 - side, i) ?? 2) : tot(a) > tot(b); return `<ul class="${win ? 'win' : ''}"><b>${!byLuck ? num(tot(a)) : odds(side, i) ? percentText(odds(side, i)) : '-'}</b>${a[1].map(([t]) => `<li>${esc(t)}</li>`).join('')}</ul>`; };
     root.innerHTML = `<style>${STYLE}</style><div class="ring"><canvas class="arena"></canvas><div class="hud">${hud(pair[0], 0)}<div class="time n">VS</div>${hud(pair[1], 1)}</div><div class="msg ol"></div></div><button class="again">다시 싸우기</button>
-<div class="cmp">${G[0].map((a, i) => `<div class="row px">${col(a, G[1][i])}<h3>${a[0]}<b>${num(Math.abs(tot(a) - tot(G[1][i])))}</b></h3>${col(G[1][i], a)}</div>`).join('')}</div>
+<div class="cmp">${G[0].map((a, i) => `<div class="row px">${col(0, i)}<h3>${a[0]}${byLuck ? '' : `<b>${num(Math.abs(tot(a) - tot(G[1][i])))}</b>`}</h3>${col(1, i)}</div>`).join('')}</div>
 <div class="mini">${people.map((p, i) => `<button data-i="${i}" class="${['p1', 'p2'][pair.indexOf(p)] ?? ''}"><span class="av"><img src="${esc(p.image)}" alt=""></span><small>${esc(p.name)}</small></button>`).join('')}</div>`;
     run = battle(root.querySelector('.ring'), pair, G);
   };

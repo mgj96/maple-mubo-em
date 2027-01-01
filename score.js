@@ -150,17 +150,72 @@ export function measure(p) {
 }
 everyone.forEach(measure);
 
-// 비교 방식: 무기 기준이면 해방무기만 순위에 넣고, 전체 장비 기준이면 모두 넣는다.
-export let byGear, best;
-export function compare(gear) {
-  byGear = gear;
+// 운빨: 해방무기의 잠재, 에디셔널, 추옵을 한 번씩 새로 돌렸을 때 지금 점수 이상이 나올 확률.
+// 넥슨 공식 확률표의 무기 값이다 (2027-01-01 확인). "12/13"은 200레벨 이하 무기에서 12, 250레벨에서 13이라는 뜻이다. 점수가 0인 옵션은 적지 않아도 된다.
+// 잠재: https://maplestory.nexon.com/Guide/OtherProbability/cube/black , 에디셔널: 같은 주소의 cube/addi
+const four = (line, chance) => STATS.map((s) => [line.replace('*', s), chance]);
+const both = (line, chance) => ['공격력', '마력'].map((s) => [line.replace('*', s), chance]);
+const LEGENDARY = [...four('* +12/13%', 9.7561), ...both('* +12/13%', 4.878), ['데미지 +12/13%', 4.878], ['올스탯 +9/10%', 7.3171], ...both('* +32/32', 4.878),
+  ['몬스터 방어율 무시 +35/40%', 4.878], ['몬스터 방어율 무시 +40/45%', 4.878], ['보스 몬스터 데미지 +35/40%', 9.7561], ['보스 몬스터 데미지 +40/45%', 4.878]];
+const UNIQUE = [...four('* +9/10%', 11.6279), ...both('* +9/10%', 6.9768), ['데미지 +9/10%', 6.9768], ['올스탯 +6/7%', 9.3023], ['몬스터 방어율 무시 +30/35%', 6.9768], ['보스 몬스터 데미지 +30/35%', 6.9768]];
+const PER = '캐릭터 기준 9레벨 당 * +';
+const ADD_LEGENDARY = [...four('* +12/13%', 7.6923), ...both('* +12/13%', 5.1282), ['데미지 +12/13%', 2.5641], ['올스탯 +9/10%', 5.1282], ...four(`${PER}2/2`, 5.1282), ...both('* +32/32', 2.5641), ['몬스터 방어율 무시 +5/7%', 2.5641], ['보스 몬스터 데미지 +18/20%', 2.5641]];
+const ADD_UNIQUE = [...four('* +9/10%', 6.9767), ...both('* +9/10%', 4.6512), ['데미지 +9/10%', 2.3256], ['올스탯 +6/7%', 4.6512], ...four(`${PER}1/1`, 4.6512), ['몬스터 방어율 무시 +4/6%', 2.3256], ['보스 몬스터 데미지 +12/14%', 2.3256]];
+const ADD_EPIC = [...four('* +6/7%', 8.8235), ...both('* +6/7%', 5.8824), ['데미지 +6/7%', 2.9412], ['올스탯 +3/4%', 5.8824], ['몬스터 방어율 무시 +3/5%', 5.8824]];
+const ADD_RARE = [...four('* +12/13', 5.6022), ...both('* +12/13', 3.7348), ...four('* +3/4%', 3.7348), ...both('* +3/4%', 1.8674), ['데미지 +3/4%', 1.8674], ['올스탯 +5/6', 5.6022]];
+// 첫 줄은 항상 그 등급이고, 둘째와 셋째 줄은 적힌 확률(%)로만 그 등급이 나온다: [그 등급, 아래 등급, 둘째 줄, 셋째 줄]
+const POTENTIAL = { 레전드리: [LEGENDARY, UNIQUE, 20, 5] };
+const ADDITIONAL = { 레전드리: [ADD_LEGENDARY, ADD_UNIQUE, .4975, .4975], 유니크: [ADD_UNIQUE, ADD_EPIC, 1.9608, 1.9608], 에픽: [ADD_EPIC, ADD_RARE, 4.7619, 4.7619] };
+// 추옵: 19종 중 서로 다른 4종이 붙고, 단계는 영원한 환생의 불꽃 확률을 따른다 (4추 29%, 3추 45%, 2추 25%, 1추 1%).
+const FLAME = [[4, .29], [5, .45], [6, .25], [7, .01]];
+
+// 확률 분포는 Map(점수 → 확률)이다.
+const put = (map, score, chance) => map.set(score, (map.get(score) ?? 0) + chance);
+const join = (a, b) => { const out = new Map(); for (const [x, p] of a) for (const [y, q] of b) put(out, x + y, p * q); return out; };
+function linesDist(p, [high, low, second, third]) {
+  const side = p.weapon.base.level >= 250 ? '$2' : '$1';
+  const line = (rate) => {
+    const out = new Map(); let rest = 1;
+    for (const [list, share] of [[high, rate], [low, 100 - rate]]) for (const [text, chance] of list) { const q = chance * share / 1e4; rest -= q; put(out, Math.round(lineScore(p, text.replace(/(\d+)\/(\d+)/, side))), q); }
+    return put(out, 0, rest);
+  };
+  return [100, second, third].map(line).reduce(join);
+}
+function flameDist(p) {
+  const { level, attack, magic } = p.weapon.base, two = Math.floor(level / 40) + 1, one = level >= 250 ? 12 : Math.floor(level / 20) + 1;
+  const score = (add) => Math.round(addScore(p, { add })), main = p.main.toLowerCase(), power = p.power === '마력' ? 'magic_power' : 'attack_power';
+  const kinds = [(t) => score({ [main]: t * one }), ...Array(3).fill((t) => score({ [main]: t * two })), (t) => score({ [power]: Math.ceil((p.power === '마력' ? magic : attack) * two * t * 1.1 ** (t - 3) / 100) }),
+    (t) => score({ boss_damage: 2 * t }), (t) => score({ damage: t }), (t) => score({ all_stat: t }), ...Array(11).fill(() => 0)];
+  const picked = [new Map([[0, 1 / 3876]]), ...Array.from({ length: 4 }, () => new Map())]; // 3876 = 19종 중 4종을 고르는 가짓수
+  for (const f of kinds) for (let k = 4; k; k--) for (const [s, q] of picked[k - 1]) for (const [t, chance] of FLAME) put(picked[k], s + f(t), q * chance);
+  return picked[4];
+}
+const atLeast = (dist, s) => Math.min(1, sum([...dist].filter(([v]) => v >= s), (x) => x[1]));
+function luckOf(p) {
+  const w = p.weapon, tables = [POTENTIAL[w.grade], w.addGrade ? ADDITIONAL[w.addGrade] : [[], [], 0, 0]];
+  if (!p.liberated || tables.includes(undefined)) return null;
+  const dist = [...tables.map((t) => linesDist(p, t)), flameDist(p)];
+  const own = [...[w.pot, w.addPot].map((lines) => sum(lines, (l) => Math.round(lineScore(p, l)))), Math.round(addScore(p, w))], total = sum(own, (x) => x);
+  const flame = [...dist[2]].sort((a, b) => b[0] - a[0]);
+  const chance = sum([...join(dist[0], dist[1])], ([s, q]) => { let t = 0; for (const [v, c] of flame) { if (v + s < total) break; t += c; } return q * t; });
+  return { chance, parts: dist.map((d, i) => atLeast(d, own[i])) };
+}
+export const percentText = (q) => `${q >= .1 ? Math.round(q * 100) : (q * 100).toPrecision(2)}%`;
+
+// 비교 방식: 무기 기준('')은 해방무기만, 운빨 기준('luck')은 확률을 구할 수 있는 해방무기만 순위에 넣고, 전체 장비 기준('gear')은 모두 넣는다.
+export let byGear, byLuck, best;
+export function compare(mode) {
+  byGear = mode === 'gear'; byLuck = mode === 'luck';
   for (const p of people) {
-    p.total = gear ? p.results[p.bestPreset - 1].score : scoreOf(p, p.weapon);
-    p.ranked = gear || p.liberated;
+    if (byLuck && p.luck === undefined) p.luck = luckOf(p);
+    // 운빨은 확률이 10분의 1이 될 때마다 1000점이다. 화면에는 점수 대신 확률을 보여 준다.
+    p.total = byGear ? p.results[p.bestPreset - 1].score : byLuck ? (p.luck ? -1000 * Math.log10(p.luck.chance) : 0) : scoreOf(p, p.weapon);
+    p.ranked = byGear || (byLuck ? !!p.luck : p.liberated);
   }
   people.sort((a, b) => b.ranked - a.ranked || b.total - a.total);
   best = Math.max(1, ...people.map((p) => p.total));
 }
+export const totalText = (p) => (byLuck ? (p.luck ? `상위\u00a0${percentText(p.luck.chance)}` : '-') : num(p.total));
 export const place = (p) => 1 + people.filter((o) => o.ranked && Math.round(o.total) > Math.round(p.total)).length;
 
 export const FORMULA = `<details class="formula"><summary>환산 측정 공식 보기</summary>
@@ -175,6 +230,9 @@ export const FORMULA = `<details class="formula"><summary>환산 측정 공식 �
 <p>현재 스탯에서 지금 낀 장비의 몫을 빼고 프리셋 장비의 옵션·잠재·에디셔널·소울·세트 효과를 더해 프리셋별 스탯과 전투력을 구합니다. 전투력은 (4 × 주스탯 + 부스탯) × 공격력 × (100 + 데미지 + 보공) × (135 + 크리티컬 데미지)에 비례합니다. 하이퍼스탯과 어빌리티도 프리셋을 모두 대입해 가장 높은 조합을 씁니다. 이 환산이 가장 높은 프리셋이 가장 센 프리셋입니다.</p>
 <p>환산 기여는 그 부위를 뺐을 때 내려가는 환산입니다. 깨지는 세트 효과도 들어가서, 부위별 값을 더해도 전체 환산과 같지는 않습니다.</p>
 <p>기본값과 배율은 2027년 1월 1일 환산주스탯 사이트(보스 300, 일반)에 표시된 캐릭터 8명의 값에 맞춰 고정한 추정값입니다. 사이트의 실제 계산식은 공개되어 있지 않아 값이 조금 다릅니다.</p>
+<h4>운빨 기준</h4>
+<p>"상위 1%"는 지금 해방무기의 잠재, 에디셔널, 추옵을 한 번씩 새로 돌렸을 때 지금과 같거나 더 좋은 무기 점수가 나올 확률이 1%라는 뜻입니다. 잠재, 에디셔널, 추옵 옆의 확률은 그 부분만 한 번 돌렸을 때의 확률입니다. 실제로 몇 번 돌렸는지는 알 수 없어서 넣지 않았습니다.</p>
+<p>확률은 넥슨이 공개한 <a href="https://maplestory.nexon.com/Guide/OtherProbability/cube/black" target="_blank" rel="noopener">잠재능력</a>, <a href="https://maplestory.nexon.com/Guide/OtherProbability/cube/addi" target="_blank" rel="noopener">에디셔널</a>, <a href="https://maplestory.nexon.com/Guide/OtherProbability/game/gameAddOption" target="_blank" rel="noopener">추가옵션</a> 표를 씁니다. 추옵은 모두 영원한 환생의 불꽃을 썼다고 가정했습니다. 옵션이 정해져 나오는 도전자 무기처럼 해방하지 않은 무기는 뺍니다.</p>
 <h4>추옵 등급</h4>
 <p>"1추 +9%급"에서 1추는 공격력(마력) 추옵의 단계이고, +9%급은 나머지 추옵을 보공 %로 바꾼 값입니다. 보공·데미지는 1:1로 더하고, 올스탯 1%는 보공 ${WEIGHT.stat / WEIGHT.damage}%, 주스탯 ${WEIGHT.damage / WEIGHT.flatStat}은 보공 1%로 셉니다.</p>
 <p>공격력 추옵 = 무기 기본 공격력 × (착용 레벨 ÷ 40의 몫 + 1) × 단계 × 1.1^(단계 − 3) ÷ 100 (올림). 1추는 7단계, 2추는 6단계, 3추는 5단계, 4추는 4단계, 5추는 3단계입니다.</p></details>`;
