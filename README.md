@@ -122,6 +122,7 @@ flowchart TD
 | `build.mjs` | 넥슨 API에서 데이터를 받아 `dist` 폴더에 페이지를 만듭니다. |
 | `score.js` | 환산 점수를 계산하고 가장 센 프리셋을 고릅니다. |
 | `index.html` | 화면과 10개 테마입니다. |
+| `battle.js` | 격투게임 테마의 대전 모드입니다. |
 | `person.js` | 넥슨 응답을 화면에서 쓰는 모양으로 줄입니다. |
 | `worker/` | 닉네임을 바로 조회해 주는 Cloudflare Worker입니다. |
 | `icon.png`, `og.png` | 탭 아이콘과 공유 미리보기 그림입니다. |

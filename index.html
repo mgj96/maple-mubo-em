@@ -16,6 +16,7 @@
 <script type="text/javascript" src="https://openapi.nexon.com/js/analytics.js?app_id=388186" async></script>
 <!-- 글꼴이 늦게 와도 로딩 화면이 바로 뜨도록 화면을 막지 않고 받는다 -->
 <link id="fonts" media="print" onload="this.media = 'all'" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Jua&family=Nanum+Gothic+Coding:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&family=Press+Start+2P&display=swap">
+<link media="print" onload="this.media = 'all'" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2/dist/galmuri.css">
 <style>
 /* 잠재능력 등급 색: 레어 파랑, 에픽 보라, 유니크 노랑, 레전드리 초록 */
 :root { --rare: #6cc4ff; --epic: #c39bff; --unique: #ffcc4d; --legendary: #a5e34a; --none: #8a93a3; }
@@ -40,7 +41,7 @@ h2, h3, h4 { font-weight: inherit; font-size: inherit; }
 /* 한 자리에서 캐릭터를 바꿔 보는 테마는 빈 줄까지 그려 높이를 고정한다 */
 .og .pad { display: none; } :is(.d7, .d10) .og .pad { display: flex; visibility: hidden; }
 #stage { overflow-x: clip; }
-#more { position: relative; max-width: 1172px; margin: 24px auto; padding: 0 16px; }
+#more { position: relative; max-width: 1172px; margin: 24px auto 76px; padding: 0 16px; } /* 아래 여백은 오른쪽 아래 축하 효과 버튼 자리 */
 /* 위쪽 막대: 색, 글꼴, 모서리, 그림자는 테마마다 변수로 바꾼다 */
 .head { --bg: #111e; --fg: #fff; --on: #fff; --on-fg: #111; --r: 14px; --sh: 0 6px 24px #0006, 0 0 0 1px #fff3; --ft: 700 15px/1.2 "Noto Sans KR", sans-serif;
   position: relative; z-index: 50; display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; padding: 16px 16px 4px; color: var(--fg); font: var(--ft); }
@@ -51,6 +52,7 @@ h2, h3, h4 { font-weight: inherit; font-size: inherit; }
 .mode button[aria-pressed=true], .menu a[aria-current], .menu a:hover, .theme > button:hover, .tools > button:hover { background: var(--on); color: var(--on-fg); }
 .theme { position: relative; grid-column: 3; justify-self: end; }
 .tools { position: relative; z-index: 1; grid-area: 1 / 1; display: flex; gap: 10px; } .tools > button { width: 130px; height: 50px; white-space: nowrap; }
+.tools .fight { display: none; } .d7 .tools .fight { display: block; } .tools .fight[aria-pressed=true] { background: var(--on); color: var(--on-fg); } .tools .fx { position: fixed; right: 16px; bottom: 16px; }
 .roster { position: absolute; left: 0; top: calc(100% + 8px); width: min(340px, calc(100vw - 32px)); padding: 12px; background: var(--menu, var(--bg)); animation: drop .16s ease-out; } .roster[hidden] { display: none; }
 .roster ul { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-height: min(50vh, 420px); overflow-y: auto; }
 .roster label { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px; border-radius: max(0px, var(--r) - 4px); box-shadow: inset 0 0 0 1px #8886; white-space: nowrap; overflow: hidden; cursor: pointer; }
@@ -83,7 +85,7 @@ h2, h3, h4 { font-weight: inherit; font-size: inherit; }
 .d8 .menu a + a { border-top: 1px dashed #aaa; }
 .d9 .head { --bg: #f1edff; --fg: #4a3a9c; --on: #7a5cff; --on-fg: #fff; --r: 24px; --sh: 8px 10px 22px #8a7cc74d, -6px -6px 16px #fff, inset -4px -5px 10px #b9a9ff55, inset 4px 4px 8px #fff; --ft: 17px/1.2 "Jua", sans-serif; }
 .d10 .head { --bg: linear-gradient(#3a3e48, #15171c); --on: linear-gradient(#fff 20%, #aab2c0 50%, #e6ebf4); --on-fg: #111; --r: 12px; --sh: inset 0 1px 0 #fff6, 0 0 0 1px #6c7482, 0 10px 24px #000; }
-@media (max-width: 860px) { .head { grid-template-columns: 2fr 1fr; } .tools > button { flex: 1; width: auto; } .theme { grid-area: 1 / 2; justify-self: stretch; } .theme > button { width: 100%; } .mode { grid-area: 2 / 1 / 3 / 3; justify-self: center; } .wide { display: none; } }
+@media (max-width: 860px) { .head { grid-template-columns: 2fr 1fr; } .tools > button { flex: 1; width: auto; } .tools .fx { width: 104px; } .theme { grid-area: 1 / 2; justify-self: stretch; } .theme > button { width: 100%; } .mode { grid-area: 2 / 1 / 3 / 3; justify-self: center; } .wide { display: none; } }
 :focus-visible { outline: 3px solid #4af; outline-offset: 2px; }
 
 /* 1 네온 아케이드 */
@@ -235,13 +237,14 @@ const failed = () => { if (!document.body.className) say('불러오지 못했습
 addEventListener('error', failed);
 setTimeout(failed, 15000);
 </script>
-<div class="head"><div class="tools"><button class="who" aria-expanded="false" aria-controls="roster"></button><button class="fx"></button><form class="roster" id="roster" aria-label="명단" hidden></form></div><nav class="mode" aria-label="비교 방식"><button data-gear="">무기 기준</button><button data-gear="1">전체 장비 기준</button></nav><div class="theme"><button aria-expanded="false" aria-controls="menu"><span><span class="wide">다른 </span>테마<span class="wide">로 보기</span></span></button><nav class="menu" id="menu" aria-label="테마" hidden></nav></div></div>
+<div class="head"><div class="tools"><button class="who" aria-expanded="false" aria-controls="roster"></button><button class="fight"></button><button class="fx">축하 효과</button><form class="roster" id="roster" aria-label="명단" hidden></form></div><nav class="mode" aria-label="비교 방식"><button data-gear="">무기 기준</button><button data-gear="1">전체 장비 기준</button></nav><div class="theme"><button aria-expanded="false" aria-controls="menu"><span><span class="wide">다른 </span>테마<span class="wide">로 보기</span></span></button><nav class="menu" id="menu" aria-label="테마" hidden></nav></div></div>
 <main id="stage"></main>
 <div class="party" aria-hidden="true" hidden><canvas></canvas><div></div></div>
 <div id="more"></div>
 <script type="module" onerror="failed()">
 import { esc, sum, num, GRADES, updated, everyone, people, choose, measure, weaponOf, lineScore, addLines, gearPart, setCounts, flameText, byGear, compare, best, place, FORMULA } from './score.js';
 import { toPerson } from './person.js';
+import { openBattle, closeBattle } from './battle.js';
 
 const LOOKUP = ''; // 닉네임을 조회해 주는 Cloudflare Worker 주소 (worker 폴더). 비우면 닉네임 입력 칸이 나오지 않는다.
 
@@ -389,7 +392,7 @@ more.addEventListener('click', (e) => {
 });
 for (const type of ['mouseover', 'focusin']) more.addEventListener(type, (e) => { const s = e.target.closest('.slot'); if (s) pickSlot(s); });
 
-const MAIN = 7;
+const MAIN = 7, FIGHT = 7; // 처음 나오는 테마, 대전 모드가 있는 테마
 const SWATCH = ['#ff2e9a, #27f5ff', '#d7ff3e, #ff8fc7', '#6a3df0, #1fb5a0', '#ffe27a, #9fc4ff', '#7a3cff, #ffd76a', '#ece7dc, #ff3a1c', '#ff2447, #ffe600', '#fdfcf7, #2f6b56', '#c9b0ff, #8fdcc0', '#eef2f8, #2a2d35'];
 const menu = $('.menu'), opener = $('.theme > button');
 menu.innerHTML = DESIGNS.map(([name], i) => `<a href="#${i + 1}"><i style="background:linear-gradient(135deg, ${SWATCH[i]})"></i>${name}</a>`).join('');
@@ -397,8 +400,9 @@ const openMenu = (open) => { menu.hidden = !open; opener.setAttribute('aria-expa
 addEventListener('click', (e) => openMenu(opener.contains(e.target) && menu.hidden));
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { openMenu(false); opener.focus(); } });
 const current = () => (DESIGNS[location.hash.slice(1) - 1] ? +location.hash.slice(1) : MAIN);
-let mode = false;
-function show() {
+let mode = false, fighting = false;
+const fight = $('.fight');
+function show(first) {
   compare(mode);
   const count = people.length; // 캐릭터 칸은 한 줄에 10명까지, 인원이 적어도 너무 커지지 않게 6칸은 둔다
   document.body.style.cssText = `--cols:${Math.max(6, Math.ceil(count / Math.ceil(count / 10)))};--cols-s:${count > 9 ? 4 : 3}`;
@@ -407,10 +411,13 @@ function show() {
   const n = current();
   const [, html, after] = DESIGNS[n - 1];
   document.body.className = `d${n}`;
-  $('#stage').innerHTML = html();
+  closeBattle();
+  fighting &&= n === FIGHT && people.length > 1;
+  fight.textContent = fighting ? '대전 나가기' : '대전 모드'; fight.setAttribute('aria-pressed', fighting); fight.disabled = people.length < 2;
+  $('#stage').innerHTML = fighting ? '<div></div>' : html();
   more.querySelector('.names').style.display = $('.ros, .flow') ? 'none' : ''; // 캐릭터를 고르는 디자인은 선택을 따라간다
   showGear(0);
-  after?.();
+  if (fighting) openBattle($('#stage').firstChild, first); else after?.();
   menu.querySelectorAll('a').forEach((a, i) => (i + 1 === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
   scrollTo({ top: 0, behavior: 'instant' });
 }
@@ -506,7 +513,7 @@ addEventListener('hashchange', () => {
   if (document.fonts.status === 'loading') { load.style.setProperty('--v', '20%'); load.classList.remove('done'); ready(); }
 });
 
-// 들어오면 3위, 2위, 1위 순서로 축하한다. 등수가 높을수록 폭죽이 크고 많다.
+// 버튼을 누르면 3위, 2위, 1위 순서로 축하한다. 다시 누르면 멈춘다. 등수가 높을수록 폭죽이 크고 많다.
 const PARTY = { 1: { color: '#ffd23e', colors: ['#ffd23e', '#fff6c8', '#ff2447', '#4fd1ff', '#ff8fc7'], booms: 9, bits: 90 },
   2: { color: '#dfe7f5', colors: ['#fff', '#b9c6dd', '#8fb4ff'], booms: 3, bits: 60 },
   3: { color: '#f0a062', colors: ['#f0a062', '#ffd9b8', '#c96a2b'], booms: 1, bits: 50 } };
@@ -545,16 +552,11 @@ function party() {
     if (time < end) requestAnimationFrame(draw); else box.hidden = true;
   });
 }
-// 켜고 끈 상태를 기억한다. 처음에는 기기에서 움직임을 줄이도록 설정한 사람에게만 꺼 둔다.
-let fxOn = localStorage.fx ? localStorage.fx === 'on' : !matchMedia('(prefers-reduced-motion: reduce)').matches;
-const labelFx = () => { fx.innerHTML = `축하<span class="wide"> 효과</span> ${fxOn ? '켬' : '끔'}`; fx.setAttribute('aria-pressed', fxOn); };
-fx.onclick = () => {
-  fxOn = !fxOn; localStorage.fx = fxOn ? 'on' : 'off'; labelFx();
-  if (fxOn) party(); else { partyNo++; box.hidden = true; }
-};
-labelFx();
+const stopParty = () => { partyNo++; box.hidden = true; };
+fx.onclick = () => (box.hidden ? party() : stopParty());
+fight.onclick = () => { fighting = !fighting; show(shown); };
 show();
 say('불러오는 중', false);
-ready().then(() => { if (fxOn) party(); });
+ready();
 </script>
 </html>

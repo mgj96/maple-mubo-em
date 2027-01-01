@@ -44,7 +44,8 @@ for (const name of NAMES) {
 
 await mkdir('dist', { recursive: true });
 await writeFile('dist/data.json', JSON.stringify({ updated: old.updated ?? new Date().toISOString(), people }));
-for (const file of ['score.js', 'person.js', 'icon.png', 'og.png', 'mock.html']) await copyFile(file, `dist/${file}`);
+for (const file of ['score.js', 'person.js', 'icon.png', 'og.png']) await copyFile(file, `dist/${file}`);
 // 브라우저가 예전 파일을 캐시에서 꺼내 새 화면과 섞이지 않게 주소에 시각을 붙인다.
-await writeFile('dist/index.html', (await readFile('index.html', 'utf8')).replace(/\.\/(score|person)\.js/g, `$&?v=${Date.now()}`));
+const stamp = `$&?v=${Date.now()}`;
+for (const file of ['index.html', 'battle.js']) await writeFile(`dist/${file}`, (await readFile(file, 'utf8')).replace(/\.\/(score|person|battle)\.js/g, stamp));
 console.log(`dist/data.json 생성 완료: ${people.map((p) => `${p.name}(${p.world} ${p.guild})`).join(', ')}`);
