@@ -4,7 +4,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>스카니아 noAnswer 길드 해방무기</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Jua&family=Nanum+Gothic+Coding:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&family=Press+Start+2P&display=swap">
+<!-- 글꼴이 늦게 와도 로딩 화면이 바로 뜨도록 화면을 막지 않고 받는다 -->
+<link id="fonts" media="print" onload="this.media = 'all'" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Jua&family=Nanum+Gothic+Coding:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&family=Press+Start+2P&display=swap">
 <style>
 /* 잠재능력 등급 색: 레어 파랑, 에픽 보라, 유니크 노랑, 레전드리 초록 */
 :root { --rare: #6cc4ff; --epic: #c39bff; --unique: #ffcc4d; --legendary: #a5e34a; --none: #8a93a3; }
@@ -191,11 +192,28 @@ h2, h3, h4 { font-weight: inherit; font-size: inherit; }
   .d10 { .disc { width: 210px; margin-left: -105px; transform: translateX(calc(var(--o) * 60px + var(--sg) * 60px)) translateZ(calc(var(--ab) * -130px)) rotateY(calc(var(--sg) * -52deg)); } .now .sc { font-size: 54px; } .ar.l { left: 8px; } .ar.r { right: 8px; } }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
+/* 로딩 화면: 글꼴·데이터·그림이 준비될 때까지 전체를 덮는다 */
+.load { position: fixed; inset: 0; z-index: 99; display: grid; place-content: center; justify-items: center; gap: 16px; background: #10131f; color: #fff; font: 700 16px/1.5 system-ui, sans-serif; text-align: center; }
+.load.done { opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+.load .track { width: min(320px, 70vw); height: 18px; padding: 3px; border: 2px solid #4a5270; transform: skewX(-14deg); background: #0006; overflow: hidden; }
+.load .track i { position: relative; display: block; width: var(--v, 10%); height: 100%; background: linear-gradient(90deg, #ff2447, #ffe600); overflow: hidden; transition: width .3s ease-out; }
+.load .track i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, #fffa, transparent); animation: shine 1s linear infinite; }
+@keyframes shine { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.load button { padding: 8px 22px; background: #ffe600; color: #111; } .load.fail .track, .load:not(.fail) button { display: none; }
 </style>
+<div class="load" role="status"><p>불러오는 중</p><div class="track"><i></i></div><button onclick="location.reload()">다시 시도</button></div>
+<script>
+// 화면을 그리는 코드나 데이터를 못 받으면 로딩에 멈춰 있지 않고 알려 준다.
+const load = document.querySelector('.load');
+const say = (text, fail) => { load.classList.toggle('fail', fail); load.firstChild.textContent = text; };
+const failed = () => { if (!document.body.className) say('불러오지 못했습니다.', true); };
+addEventListener('error', failed);
+setTimeout(failed, 15000);
+</script>
 <div class="head"><nav class="mode" aria-label="비교 방식"><button data-gear="">무기 기준</button><button data-gear="1">전체 장비 기준</button></nav><div class="theme"><button aria-expanded="false" aria-controls="menu">다른 테마로 보기</button><nav class="menu" id="menu" aria-label="테마" hidden></nav></div></div>
-<main id="stage">불러오는 중</main>
+<main id="stage"></main>
 <div id="more"></div>
-<script type="module">
+<script type="module" onerror="failed()">
 import { esc, sum, num, GRADES, updated, people, weaponOf, lineScore, addLines, gearPart, setCounts, flameText, byGear, compare, best, place, FORMULA } from './score.js';
 
 const $ = (q) => document.querySelector(q);
@@ -366,7 +384,28 @@ function show() {
   scrollTo({ top: 0, behavior: 'instant' });
 }
 $('.mode').onclick = (e) => { const b = e.target.closest('button'); if (b) { mode = !!b.dataset.gear; show(); } };
-addEventListener('hashchange', show);
+// 글꼴과 그림이 다 올 때까지 로딩 화면을 덮어 둔다. 일부가 안 와도 5초 뒤에는 연다.
+let turn = 0;
+async function ready() {
+  const mine = ++turn;
+  const fonts = $('#fonts');
+  const got = (el) => new Promise((done) => { el.addEventListener('load', done); el.addEventListener('error', done); });
+  const waits = [
+    (fonts.media === 'all' ? Promise.resolve() : got(fonts)).then(() => { document.body.offsetHeight; return document.fonts.ready; }),
+    ...[...document.querySelectorAll('#stage img')].map((img) => img.complete || got(img)),
+  ];
+  let n = 0;
+  const step = () => { if (mine === turn) load.style.setProperty('--v', `${20 + 80 * (++n / waits.length)}%`); };
+  await Promise.race([Promise.all(waits.map((w) => Promise.resolve(w).then(step))), new Promise((done) => setTimeout(done, 5000))]);
+  if (mine === turn) load.classList.add('done');
+}
+addEventListener('hashchange', () => {
+  show();
+  document.body.offsetHeight; // 새 테마의 글꼴을 요청하게 한다
+  if (document.fonts.status === 'loading') { load.style.setProperty('--v', '20%'); load.classList.remove('done'); ready(); }
+});
 show();
+say('불러오는 중', false);
+ready();
 </script>
 </html>
