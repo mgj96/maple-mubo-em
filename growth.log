@@ -1,0 +1,25 @@
+2023-12-20 character/basic ok date=2023-12-20T00:00+09:00 keys= 
+2023-12-20 character/stat ok date=2023-12-20T00:00+09:00 keys= 
+2023-12-20 character/item-equipment ok date=2023-12-20T00:00+09:00 keys= 
+2023-12-20 character/ability ok date=2023-12-20T00:00+09:00 keys= 
+2023-12-21 character/basic ok date=2023-12-21T00:00+09:00 keys= 
+2023-12-21 character/stat ok date=2023-12-21T00:00+09:00 keys= 
+2023-12-21 character/item-equipment ok date=2023-12-21T00:00+09:00 keys= 
+2023-12-21 character/ability ok date=2023-12-21T00:00+09:00 keys= 
+2023-12-22 character/basic ok date=2023-12-22T00:00+09:00 keys= 
+2023-12-22 character/stat ok date=2023-12-22T00:00+09:00 keys= 
+2023-12-22 character/item-equipment ok date=2023-12-22T00:00+09:00 keys= 
+2023-12-22 character/ability ok date=2023-12-22T00:00+09:00 keys= 
+2024-06-01 character/basic ok date=2024-06-01T00:00+09:00 keys= 
+2024-06-01 character/stat ok date=2024-06-01T00:00+09:00 keys= 
+2024-06-01 character/item-equipment ok date=2024-06-01T00:00+09:00 keys= 
+2024-06-01 character/ability ok date=2024-06-01T00:00+09:00 keys= 
+2025-01-01 character/basic ok date=2025-01-01T00:00+09:00 keys= 
+2025-01-01 character/stat ok date=2025-01-01T00:00+09:00 keys= 
+2025-01-01 character/item-equipment ok date=2025-01-01T00:00+09:00 keys= 
+2025-01-01 character/ability ok date=2025-01-01T00:00+09:00 keys= 
+2027-01-01 character/basic HTTP 400 OPENAPI00004
+2027-01-01 character/stat HTTP 400 OPENAPI00004
+2027-01-01 character/item-equipment HTTP 400 OPENAPI00004
+2027-01-01 character/ability HTTP 400 OPENAPI00004
+받은 기록 117개
