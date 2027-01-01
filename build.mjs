@@ -55,6 +55,7 @@ for (const name of NAMES) {
     job: basic.character_class,
     level: basic.character_level,
     world: basic.world_name,
+    guild: basic.character_guild_name,
     image: basic.character_image,
     stat: Object.fromEntries(final_stat.map((s) => [s.stat_name, +s.stat_value])),
     now: trim(gear.item_equipment),
@@ -67,4 +68,4 @@ for (const name of NAMES) {
 await mkdir('dist', { recursive: true });
 await writeFile('dist/data.json', JSON.stringify({ updated: new Date().toISOString(), dates, people }));
 await copyFile('index.html', 'dist/index.html');
-console.log(`dist/data.json 생성 완료 (${people.length}명)`);
+console.log(`dist/data.json 생성 완료: ${people.map((p) => `${p.name}(${p.world} ${p.guild})`).join(', ')}`);

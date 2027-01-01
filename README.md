@@ -1,4 +1,4 @@
-# 해방무기 랭킹
+# 스카니아 noAnswer 길드 해방무기
 
 여러 캐릭터의 무기 잠재·에디셔널·추옵을 주스탯으로 환산해 순위를 매기고, 전체 장비와 최근 7일의 변화를 보여준다. GitHub Actions가 매시간 넥슨 Open API를 조회해(`build.mjs`) GitHub Pages에 올린다. 화면과 환산식은 `index.html`에 있다.
 
