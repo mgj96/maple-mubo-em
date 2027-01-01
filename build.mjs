@@ -1,7 +1,7 @@
 // 캐릭터별 스탯, 현재 장비, 장비·하이퍼스탯·어빌리티 프리셋을 조회해 dist/data.json을 만든다. 화면은 index.html이 그린다.
 import { copyFile, readFile, mkdir, writeFile } from 'node:fs/promises';
 
-const NAMES = ['넌대체왜', '든늑', '머하냐진짜아', '곱슬죠아', '저거나잖아', '기린흑전사', '차춤죽', '쉐꽹'];
+const NAMES = ['넌대체왜', '든늑', '머하냐진짜아', '곱슬죠아', '저거나잖아', '기린흑전사', '차춤죽', '쉐꽹', '맹가닝'];
 
 async function api(path, params) {
   await new Promise((done) => setTimeout(done, 250)); // 개발 단계 키 한도: 초당 5회
