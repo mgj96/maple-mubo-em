@@ -1,7 +1,7 @@
-// 세 캐릭터의 무기·보조무기·엠블렘 잠재를 조회해 dist/index.html 한 장을 만든다.
+// 네 캐릭터의 무기·보조무기·엠블렘 잠재를 조회해 dist/index.html 한 장을 만든다.
 import { mkdir, writeFile } from 'node:fs/promises';
 
-const NAMES = ['넌대체왜', '든늑', '머하냐진짜아'];
+const NAMES = ['넌대체왜', '든늑', '머하냐진짜아', '곱슬죠아'];
 const SLOTS = ['무기', '보조무기', '엠블렘'];
 const GRADES = { 레어: 'rare', 에픽: 'epic', 유니크: 'unique', 레전드리: 'legendary' };
 
