@@ -69,7 +69,7 @@ for (const name of NAMES) {
 
 await mkdir('dist', { recursive: true });
 await writeFile('dist/data.json', JSON.stringify({ updated: old.updated ?? new Date().toISOString(), people }));
-await copyFile('score.js', 'dist/score.js');
+for (const file of ['score.js', 'icon.png', 'og.png']) await copyFile(file, `dist/${file}`);
 // 브라우저가 예전 score.js를 캐시에서 꺼내 새 화면과 섞이지 않게 주소에 시각을 붙인다.
 await writeFile('dist/index.html', (await readFile('index.html', 'utf8')).replace('./score.js', `./score.js?v=${Date.now()}`));
 console.log(`dist/data.json 생성 완료: ${people.map((p) => `${p.name}(${p.world} ${p.guild})`).join(', ')}`);

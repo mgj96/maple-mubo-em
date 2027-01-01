@@ -23,6 +23,7 @@ flowchart TD
 | 캐릭터 닉네임 | [`build.mjs`](build.mjs)의 `NAMES` | 공개 |
 | 넥슨 API 키 | Settings > Secrets and variables > Actions의 `NEXON_API_KEY` | 비공개 |
 | 넥슨 분석 `app_id` | [`index.html`](index.html) 위쪽의 `analytics.js?app_id=` 뒤 숫자 | 공개 |
+| 아이콘과 공유 미리보기 | `icon.png`, `og.png`와 [`index.html`](index.html) 위쪽의 `og:` 줄 (복사해서 쓸 때는 주소도 내 것으로 변경) | 공개 |
 | 갱신 간격 | [`.github/workflows/pages.yml`](.github/workflows/pages.yml)의 `cron` | 공개 |
 
 > [!WARNING]
@@ -90,6 +91,7 @@ flowchart TD
 | `build.mjs` | 넥슨 API에서 데이터를 받아 `dist` 폴더에 페이지를 만듭니다. |
 | `score.js` | 환산 점수를 계산하고 가장 센 프리셋을 고릅니다. |
 | `index.html` | 화면과 10개 테마입니다. |
+| `icon.png`, `og.png` | 탭 아이콘과 공유 미리보기 그림입니다. 새 문양은 [메이플스토리 길드 안내](https://maplestory.nexon.com/Guide/N23GameInformation/Articles/389)의 조합형 길드마크 예시이며 저작권은 넥슨에 있습니다. |
 | `.github/workflows/pages.yml` | 자동 갱신과 배포 설정입니다. |
 
 내 컴퓨터에서 보려면 Node.js를 설치하고 `NEXON_API_KEY=키 node build.mjs`를 실행한 뒤 `npx serve dist`로 엽니다.
