@@ -7,14 +7,14 @@
 ## 한눈에 보기
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["캐릭터 닉네임<br/>build.mjs의 NAMES"] --> C
     B["넥슨 API 키<br/>GitHub 비밀값 NEXON_API_KEY"] --> C
     C["GitHub Actions<br/>1시간마다 또는 파일을 고칠 때"] <-->|캐릭터·장비 조회| D["넥슨 Open API"]
     C -->|배포| E["GitHub Pages<br/>누구나 보는 페이지"]
 ```
 
-직접 고칠 곳은 왼쪽 두 군데입니다. 나머지는 자동으로 돌아갑니다.
+직접 고칠 곳은 맨 위 두 군데입니다. 나머지는 자동으로 돌아갑니다.
 
 ## 무엇을 어디에 쓰나
 
