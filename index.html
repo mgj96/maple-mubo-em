@@ -6,6 +6,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Jua&family=Nanum+Gothic+Coding:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&family=Press+Start+2P&display=swap">
 <style>
+/* 잠재능력 등급 색: 레어 파랑, 에픽 보라, 유니크 노랑, 레전드리 초록 */
+:root { --rare: #6cc4ff; --epic: #c39bff; --unique: #ffcc4d; --legendary: #a5e34a; --none: #8a93a3; }
+.rare { --g: var(--rare); } .epic { --g: var(--epic); } .unique { --g: var(--unique); } .legendary { --g: var(--legendary); }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; }
 body { min-height: 100vh; padding-bottom: 24px; font: 15px/1.45 "Noto Sans KR", sans-serif; word-break: keep-all; overflow-x: hidden; }
@@ -20,6 +23,9 @@ h2, h3, h4 { font-weight: inherit; font-size: inherit; }
 .og h4 { display: flex; justify-content: space-between; } .og li { display: flex; justify-content: space-between; gap: 10px; }
 .og li b { font-variant-numeric: tabular-nums; } .og .miss { opacity: .5; }
 .og li span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* 등급은 어떤 배경에서도 읽히게 색을 채운 표로, 어두운 테마는 제목까지 등급 색으로 */
+.og[class*=" "] h4 span { padding: 0 8px; border-radius: 4px; background: var(--g); box-shadow: 0 0 0 1px #0004; color: #111; text-shadow: none; }
+:is(.d1, .d3, .d7, .d10) .og[class*=" "] h4 { color: var(--g); }
 /* 한 자리에서 캐릭터를 바꿔 보는 테마는 빈 줄까지 그려 높이를 고정한다 */
 .og .pad { display: none; } :is(.d7, .d10) .og .pad { display: flex; visibility: hidden; }
 #stage { overflow-x: clip; }
@@ -138,7 +144,7 @@ h2, h3, h4 { font-weight: inherit; font-size: inherit; }
   .big { position: relative; display: grid; place-items: center; background: linear-gradient(120deg, #ff2447, #ff8a00); clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%); --s: min(380px, 38vw); overflow: hidden; } .big::before { content: attr(data-rk); position: absolute; left: 20px; top: -30px; font: italic 260px/1 "Black Han Sans"; color: #0003; } .big .av { filter: drop-shadow(18px 18px 0 #0006); animation: pop .35s cubic-bezier(.2, 1.5, .4, 1); }
   .big h2 { position: absolute; left: 24px; bottom: 16px; font: italic clamp(38px, 5.4vw, 74px)/1 "Black Han Sans"; text-shadow: 5px 5px 0 #111; } .big p { position: absolute; left: 28px; top: 18px; font-size: 20px; text-shadow: 2px 2px 0 #0008; }
   .info { padding: 6px 0 6px 10px; } .info .sc { font: italic 62px/1 "Black Han Sans"; color: #ffe600; text-shadow: 4px 4px 0 #ff2447; } .info .w { display: flex; gap: 10px; align-items: center; font-size: 21px; margin: 4px 0 10px; }
-  .og { font-size: 16px; margin-bottom: 10px; } .og h4 { color: #ffe600; } .og li { position: relative; margin: 4px 0; padding: 3px 12px; transform: skewX(-14deg); background: linear-gradient(90deg, #ff2447 var(--p), #fff2 var(--p)); } .og .miss { opacity: 1; color: #fff9; }
+  .og { font-size: 16px; margin-bottom: 10px; } .og h4 { color: #fff; } .og li { position: relative; margin: 4px 0; padding: 3px 12px; transform: skewX(-14deg); background: linear-gradient(90deg, #ff2447 var(--p), #fff2 var(--p)); } .og .miss { opacity: 1; color: #fff9; }
   .ros { max-width: 1240px; margin: auto; padding: 10px 40px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; } .ros button { position: relative; height: 142px; overflow: hidden; transform: skewX(-12deg); background: linear-gradient(#39415f, #1c2136); box-shadow: inset 0 0 0 3px #55608a, 0 10px 18px #0008; --s: 100px; transition: .15s; } .ros .av { margin: auto; transform: skewX(12deg); } .ros small { position: absolute; inset: auto 0 0; background: #000b; font-size: 14px; line-height: 1.35; } .ros b { display: block; font-weight: 400; color: #ffe600; }
   .ros button[aria-pressed=true], .ros button:hover { background: linear-gradient(#ffe600, #ff8a00); box-shadow: inset 0 0 0 4px #fff, 0 0 34px #ffe600; transform: skewX(-12deg) translateY(-8px); }
 }
@@ -169,7 +175,7 @@ h2, h3, h4 { font-weight: inherit; font-size: inherit; }
 .d10 { background: linear-gradient(#0a0a0c 55%, #1d1e24); color: #eee; overflow-x: hidden;
   .flow { position: relative; height: 430px; margin-top: 20px; perspective: 1100px; transform-style: preserve-3d; } .disc { position: absolute; left: 50%; top: 10px; width: 270px; height: 320px; margin-left: -135px; border-radius: 22px; transition: .55s cubic-bezier(.2, .9, .3, 1); transform: translateX(calc(var(--o) * 128px + var(--sg) * 90px)) translateZ(calc(var(--ab) * -130px)) rotateY(calc(var(--sg) * -52deg)); z-index: calc(20 - var(--ab)); background: linear-gradient(135deg, #f8fbff, #8d96a6 22%, #2a2e37 48%, #aab4c4 72%, #fff); padding: 3px; box-shadow: 0 30px 60px #000; -webkit-box-reflect: below 6px linear-gradient(#0000 68%, #0006); }
   .disc > span { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; border-radius: 20px; background: radial-gradient(circle at 50% 35%, #4b5160, #101217 75%); --s: 210px; } .disc .rk { position: absolute; left: 18px; top: 10px; font: 40px "Black Han Sans"; color: #fff; } .disc .rk.un { font-size: 20px; } .disc .nm { font: 27px "Black Han Sans"; }
-  .now { position: relative; max-width: 900px; margin: auto; padding: 0 20px; text-align: center; } .now .sc { font: 74px/1 "Black Han Sans"; background: linear-gradient(#ffe9a8, #c68a1e 55%, #fff1c2); background-clip: text; color: transparent; } .now .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; text-align: left; } .og { padding: 14px; border-radius: 14px; background: #16181e; box-shadow: inset 0 1px 0 #fff3, 0 12px 24px #0008; } .og h4 { color: #ffd66e; }
+  .now { position: relative; max-width: 900px; margin: auto; padding: 0 20px; text-align: center; } .now .sc { font: 74px/1 "Black Han Sans"; background: linear-gradient(#ffe9a8, #c68a1e 55%, #fff1c2); background-clip: text; color: transparent; } .now .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; text-align: left; } .og { padding: 14px; border-radius: 14px; background: #16181e; box-shadow: inset 0 1px 0 #fff3, 0 12px 24px #0008; } .og h4 { color: #fff; }
   .ar { position: absolute; z-index: 30; top: 130px; width: 54px; height: 54px; border-radius: 50%; font-size: 24px; background: #fffd; color: #111; box-shadow: 0 10px 24px #000; } .ar.l { left: 20px; } .ar.r { right: 20px; }
 }
 
@@ -210,7 +216,7 @@ const gearOpts = (p) => {
   return groups.map(([name, lines]) => group(name, '환산 기여', lines, full, name === '장신구' ? 5 : 3)).join('');
 };
 const short = (l) => l.replace(/^캐릭터 기준 | \(최대 \d+레벨\)$|^공격 시 (?=\d)/g, '');
-const group = (name, grade, lines, full = 40, rows = 3) => `<section class="og"><h4>${name}<span>${esc(grade ?? '')}</span></h4><ul>${lines.map(([text, s]) => `<li class="${s ? '' : 'miss'}" style="--p:${Math.min(100, s / full)}%"><span title="${esc(text)}">${esc(short(text))}</span><b>${s ? num(s) : '-'}</b></li>`).join('')}${'<li class="pad">-</li>'.repeat(Math.max(0, rows - lines.length))}</ul></section>`;
+const group = (name, grade, lines, full = 40, rows = 3) => `<section class="og${GRADES[grade] ? ` ${GRADES[grade]}` : ''}"><h4>${name}<span>${esc(grade ?? '')}</span></h4><ul>${lines.map(([text, s]) => `<li class="${s ? '' : 'miss'}" style="--p:${Math.min(100, s / full)}%"><span title="${esc(text)}">${esc(short(text))}</span><b>${s ? num(s) : '-'}</b></li>`).join('')}${'<li class="pad">-</li>'.repeat(Math.max(0, rows - lines.length))}</ul></section>`;
 const opts = (p) => { if (byGear) return `<div class="opts">${gearOpts(p)}</div>`; const w = p.weapon, f = (l) => [l, lineScore(p, l)]; return `<div class="opts">${group('잠재', w.grade, w.pot.map(f))}${group('에디셔널', w.addGrade, w.addPot.map(f))}${group('추옵', fl(p), addLines(p, w), 40, 5)}</div>`; };
 const each = (f, list = people) => list.map(f).join('');
 const day = new Date(updated).toLocaleDateString('ko-KR');
@@ -288,7 +294,7 @@ function sheet(p) {
 // 디자인마다 details 모양이 달라서 장비창과 공식은 섀도 DOM에 따로 그린다.
 const more = $('#more').attachShadow({ mode: 'open' });
 more.innerHTML = `<style>
-:host { --rare: #6cc4ff; --epic: #c39bff; --unique: #ffcc4d; --legendary: #a5e34a; --none: #8a93a3; color: #e8ebf0; font: 14px/1.5 "Noto Sans KR", sans-serif; }
+:host { color: #e8ebf0; font: 14px/1.5 "Noto Sans KR", sans-serif; }
 * { box-sizing: border-box; margin: 0; } ul { list-style: none; padding: 0; }
 details, footer { margin-bottom: 10px; padding: 14px 18px; border-radius: 14px; background: #14161c; } summary { cursor: pointer; font-weight: 700; }
 .formula p { margin: 8px 0; } th, td { padding: 3px 24px 3px 0; text-align: left; } small, footer { color: #a3abb8; font-size: 13px; }
