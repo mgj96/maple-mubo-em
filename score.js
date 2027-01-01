@@ -150,7 +150,7 @@ export function measure(p) {
 }
 everyone.forEach(measure);
 
-// 운빨: 해방무기의 잠재, 에디셔널, 추옵을 한 번씩 새로 돌렸을 때 지금 점수 이상이 나올 확률.
+// 운빨지수: 해방무기의 잠재, 에디셔널, 추옵을 한 번씩 새로 돌렸을 때 지금 점수 이상이 나올 확률.
 // 넥슨 공식 확률표의 무기 값이다 (2027-01-01 확인). "12/13"은 200레벨 이하 무기에서 12, 250레벨에서 13이라는 뜻이다. 점수가 0인 옵션은 적지 않아도 된다.
 // 잠재: https://maplestory.nexon.com/Guide/OtherProbability/cube/black , 에디셔널: 같은 주소의 cube/addi
 const four = (line, chance) => STATS.map((s) => [line.replace('*', s), chance]);
@@ -198,17 +198,19 @@ function luckOf(p) {
   const own = [...[w.pot, w.addPot].map((lines) => sum(lines, (l) => Math.round(lineScore(p, l)))), Math.round(addScore(p, w))], total = sum(own, (x) => x);
   const flame = [...dist[2]].sort((a, b) => b[0] - a[0]);
   const chance = sum([...join(dist[0], dist[1])], ([s, q]) => { let t = 0; for (const [v, c] of flame) { if (v + s < total) break; t += c; } return q * t; });
-  return { chance, parts: dist.map((d, i) => atLeast(d, own[i])) };
+  return { chance, total, own, parts: dist.map((d, i) => atLeast(d, own[i])) };
 }
 export const percentText = (q) => `${q >= .1 ? Math.round(q * 100) : (q * 100).toPrecision(2)}%`;
 
-// 비교 방식: 무기 기준('')은 해방무기만, 운빨 기준('luck')은 확률을 구할 수 있는 해방무기만 순위에 넣고, 전체 장비 기준('gear')은 모두 넣는다.
+export const oddsText = (q) => { const n = Math.round(1 / q); return n < 2 ? '거의 매번' : `약\u00a0${n < 1e4 ? num(n) : n.toLocaleString('ko-KR', { notation: 'compact', maximumFractionDigits: 0 })}번에\u00a0한\u00a0번`; };
+
+// 비교 방식: 무기 기준('')은 해방무기만, 운빨지수('luck')은 확률을 구할 수 있는 해방무기만 순위에 넣고, 전체 장비 기준('gear')은 모두 넣는다.
 export let byGear, byLuck, best;
 export function compare(mode) {
   byGear = mode === 'gear'; byLuck = mode === 'luck';
   for (const p of people) {
     if (byLuck && p.luck === undefined) p.luck = luckOf(p);
-    // 운빨은 확률이 10분의 1이 될 때마다 1000점이다. 화면에는 점수 대신 확률을 보여 준다.
+    // 운빨지수는 확률이 10분의 1이 될 때마다 1000점이다. 화면에는 점수 대신 확률을 보여 준다.
     p.total = byGear ? p.results[p.bestPreset - 1].score : byLuck ? (p.luck ? -1000 * Math.log10(p.luck.chance) : 0) : scoreOf(p, p.weapon);
     p.ranked = byGear || (byLuck ? !!p.luck : p.liberated);
   }
@@ -230,8 +232,8 @@ export const FORMULA = `<details class="formula"><summary>환산 측정 공식 �
 <p>현재 스탯에서 지금 낀 장비의 몫을 빼고 프리셋 장비의 옵션·잠재·에디셔널·소울·세트 효과를 더해 프리셋별 스탯과 전투력을 구합니다. 전투력은 (4 × 주스탯 + 부스탯) × 공격력 × (100 + 데미지 + 보공) × (135 + 크리티컬 데미지)에 비례합니다. 하이퍼스탯과 어빌리티도 프리셋을 모두 대입해 가장 높은 조합을 씁니다. 이 환산이 가장 높은 프리셋이 가장 센 프리셋입니다.</p>
 <p>환산 기여는 그 부위를 뺐을 때 내려가는 환산입니다. 깨지는 세트 효과도 들어가서, 부위별 값을 더해도 전체 환산과 같지는 않습니다.</p>
 <p>기본값과 배율은 2027년 1월 1일 환산주스탯 사이트(보스 300, 일반)에 표시된 캐릭터 8명의 값에 맞춰 고정한 추정값입니다. 사이트의 실제 계산식은 공개되어 있지 않아 값이 조금 다릅니다.</p>
-<h4>운빨 기준</h4>
-<p>"상위 1%"는 지금 해방무기의 잠재, 에디셔널, 추옵을 한 번씩 새로 돌렸을 때 지금과 같거나 더 좋은 무기 점수가 나올 확률이 1%라는 뜻입니다. 잠재, 에디셔널, 추옵 옆의 확률은 그 부분만 한 번 돌렸을 때의 확률입니다. 실제로 몇 번 돌렸는지는 알 수 없어서 넣지 않았습니다.</p>
+<h4>운빨지수</h4>
+<p>다른 유저와 비교한 순위가 아닙니다. "상위 1%"는 지금 해방무기의 잠재, 에디셔널, 추옵을 한 번씩 새로 돌렸을 때 지금과 같거나 더 좋은 무기 점수가 나올 확률이 1%라는 뜻입니다. 잠재, 에디셔널, 추옵 옆의 확률은 그 부분만 한 번 돌렸을 때의 확률입니다. 실제로 몇 번 돌렸는지는 알 수 없어서 넣지 않았습니다.</p>
 <p>확률은 넥슨이 공개한 <a href="https://maplestory.nexon.com/Guide/OtherProbability/cube/black" target="_blank" rel="noopener">잠재능력</a>, <a href="https://maplestory.nexon.com/Guide/OtherProbability/cube/addi" target="_blank" rel="noopener">에디셔널</a>, <a href="https://maplestory.nexon.com/Guide/OtherProbability/game/gameAddOption" target="_blank" rel="noopener">추가옵션</a> 표를 씁니다. 추옵은 모두 영원한 환생의 불꽃을 썼다고 가정했습니다. 옵션이 정해져 나오는 도전자 무기처럼 해방하지 않은 무기는 뺍니다.</p>
 <h4>추옵 등급</h4>
 <p>"1추 +9%급"에서 1추는 공격력(마력) 추옵의 단계이고, +9%급은 나머지 추옵을 보공 %로 바꾼 값입니다. 보공·데미지는 1:1로 더하고, 올스탯 1%는 보공 ${WEIGHT.stat / WEIGHT.damage}%, 주스탯 ${WEIGHT.damage / WEIGHT.flatStat}은 보공 1%로 셉니다.</p>

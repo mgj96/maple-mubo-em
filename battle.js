@@ -133,7 +133,7 @@ function battle(ring, pair, G) {
     if (!draw) hp(1 - w, 0);
     await wait(700);
     const p = pair[w], lose = pair[1 - w]; S.end = !draw; f[w].pose = draw ? 'down' : 'win'; if (draw) f[1 - w].pose = 'down';
-    const versus = draw ? `${byLuck ? '운빨이' : '환산이'} 똑같습니다` : !byLuck ? `${esc(lose.name)}보다 ${num(totals[w] - totals[1 - w])} 높음` : lose.luck ? `${esc(lose.name)}보다 ${(lose.luck.chance / p.luck.chance).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}배 드문 운` : `상대는 계산 제외`;
+    const versus = draw ? `${byLuck ? '운빨지수가' : '환산이'} 똑같습니다` : !byLuck ? `${esc(lose.name)}보다 ${num(totals[w] - totals[1 - w])} 높음` : lose.luck ? `${esc(lose.name)}보다 ${(lose.luck.chance / p.luck.chance).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}배 드문 운` : `상대는 계산 제외`;
     ring.insertAdjacentHTML('beforeend', `<div class="end"><div class="ko n ol">${draw ? 'DRAW' : 'K.O.!'}</div><div class="name"><small>${versus}</small>${draw ? '무승부' : `${esc(p.name)} 승리`}</div></div>`);
   })().catch((e) => { if (e) throw e; });
   return { stop() { S.alive = false; S.wake?.(); }, skip() { if (S.ready) { S.fast = true; say(''); S.wake?.(); } } };
@@ -150,7 +150,7 @@ export function openBattle(host, first) {
     closeBattle();
     const G = pair.map(byGear ? gearGroups : weaponGroups), tot = ([, lines]) => sum(lines, ([, v]) => v);
     const hud = (p, i) => `<div><div class="hp"><i></i></div><button class="who ol" data-side="${i}" aria-pressed="${side === i}"><span><em>${i + 1}P</em> ${esc(p.name)}</span><b class="n">${totalText(p)}</b></button></div>`;
-    // 운빨 기준이면 묶음의 점수 대신 확률을 견준다 (확률이 낮은 쪽이 이긴다)
+    // 운빨지수면 묶음의 점수 대신 확률을 견준다 (확률이 낮은 쪽이 이긴다)
     const odds = (side, i) => pair[side].luck?.parts[i];
     const col = (side, i) => { const a = G[side][i], b = G[1 - side][i], win = byLuck ? odds(side, i) < (odds(1 - side, i) ?? 2) : tot(a) > tot(b); return `<ul class="${win ? 'win' : ''}"><b>${!byLuck ? num(tot(a)) : odds(side, i) ? percentText(odds(side, i)) : '-'}</b>${a[1].map(([t]) => `<li>${esc(t)}</li>`).join('')}</ul>`; };
     root.innerHTML = `<style>${STYLE}</style><div class="ring"><canvas class="arena"></canvas><div class="hud">${hud(pair[0], 0)}<div class="time n">VS</div>${hud(pair[1], 1)}</div><div class="msg ol"></div></div><button class="again">다시 싸우기</button>
