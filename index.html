@@ -247,9 +247,9 @@ function sheet(p) {
   const gear = p.preset ? p.presets[p.preset - 1] : p.now;
   const picked = gear.find((i) => i.slot === p.picked) ?? weaponOf(gear) ?? gear[0];
   return `<div class="sheet">
-<ul class="specs">${SPECS.filter((n) => p.stat[n]).map((n) => `<li><span>${n}</span><b>${p.stat[n].toLocaleString('ko-KR')}${/데미지|무시|확률/.test(n) ? '%' : ''}</b></li>`).join('')}</ul>
+<div class="specs"><small>현재 착용 기준 스탯</small><ul>${SPECS.filter((n) => p.stat[n]).map((n) => `<li><span>${n}</span><b>${p.stat[n].toLocaleString('ko-KR')}${/데미지|무시|확률/.test(n) ? '%' : ''}</b></li>`).join('')}</ul></div>
 <div><div class="window"><div class="avatar"><img src="${esc(p.image)}" alt="${esc(p.name)}"></div>${gear.map((i) => `<button class="slot ${GRADES[i.grade] ?? 'none'}" data-slot="${esc(i.slot)}" aria-label="${esc(`${i.slot} ${i.name}`)}" aria-pressed="${i === picked}"${SLOTS[i.slot] ? ` style="grid-area:${SLOTS[i.slot].join('/')}"` : ''}><img src="${esc(i.icon)}" alt=""></button>`).join('')}</div>
-<div class="presets">${['현재 착용', 1, 2, 3].map((n, k) => `<button data-preset="${k}" aria-pressed="${k === (p.preset ?? 0)}">${k ? `프리셋 ${n}` : n}</button>`).join('')}</div></div>
+<div class="presets">${['현재 착용', 1, 2, 3].map((n, k) => `<button data-preset="${k}" aria-pressed="${k === p.preset}">${k ? `프리셋 ${n}${n === p.bestPreset ? ' 👑' : ''}<small>${num(p.presetScores[k - 1])}</small>` : n}</button>`).join('')}</div></div>
 <div class="detail">${picked ? detail(picked) : '장비 없음'}</div></div>`;
 }
 
@@ -274,7 +274,7 @@ li i { float: right; font-style: normal; font-variant-numeric: tabular-nums; col
 .slot { position: relative; padding: 4px; border: 2px solid var(--g); background: #2a313d; }
 .slot img { width: 100%; height: 100%; object-fit: contain; }
 .slot[aria-pressed=true] { background: #4a5568; }
-.presets { display: flex; gap: 6px; margin-top: 10px; }
+.presets { display: flex; gap: 6px; margin-top: 10px; } .presets button { padding: 6px 10px; } .presets small { display: block; } [aria-pressed=true] small { color: inherit; }
 .detail section { margin-top: 8px; }
 @media (max-width: 960px) { .sheet { grid-template-columns: 1fr; padding: 12px 0; justify-items: center; } .specs, .detail { width: 100%; } .window { grid-template-columns: repeat(7, 1fr); width: 100%; max-width: 360px; } .presets { flex-wrap: wrap; } }
 </style><details><summary></summary><div class="names">${each((p, i) => `<button data-i="${i}">${esc(p.name)}</button>`)}</div><div id="gear"></div></details>${FORMULA}
@@ -282,7 +282,7 @@ li i { float: right; font-style: normal; font-variant-numeric: tabular-nums; col
 let shown;
 function showGear(i) {
   shown = people[i];
-  more.querySelector('summary').textContent = `${shown.name} 전체 장비 보기`;
+  more.querySelector('summary').textContent = `${shown.name} 전체 장비 보기 (가장 센 프리셋 ${shown.bestPreset})`;
   more.querySelectorAll('.names button').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.i === i));
   more.querySelector('#gear').innerHTML = sheet(shown);
 }
