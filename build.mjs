@@ -28,8 +28,16 @@ const trim = (equipment) => (equipment ?? []).map((i) => ({
   addPot: [i.additional_potential_option_1, i.additional_potential_option_2, i.additional_potential_option_3].filter(Boolean),
 }));
 
+// 코드만 고쳐 올릴 때는 하루 한도를 아끼려고 배포된 데이터를 다시 쓰고, 새로 추가한 사람만 조회한다.
+// 저장하는 항목을 바꿨다면 Actions에서 직접 실행해 전부 새로 받는다.
+const old = process.env.GITHUB_EVENT_NAME === 'push'
+  ? await (await fetch('https://mgj96.github.io/maple-mubo-em/data.json')).json()
+  : { people: [] };
+
 const people = [];
 for (const name of NAMES) {
+  const saved = old.people.find((p) => p.name === name);
+  if (saved) { people.push(saved); continue; }
   const { ocid } = await api('id', { character_name: name });
   const basic = await api('character/basic', { ocid });
   const { final_stat } = await api('character/stat', { ocid });
@@ -53,7 +61,7 @@ for (const name of NAMES) {
 }
 
 await mkdir('dist', { recursive: true });
-await writeFile('dist/data.json', JSON.stringify({ updated: new Date().toISOString(), people }));
+await writeFile('dist/data.json', JSON.stringify({ updated: old.updated ?? new Date().toISOString(), people }));
 await copyFile('score.js', 'dist/score.js');
 // 브라우저가 예전 score.js를 캐시에서 꺼내 새 화면과 섞이지 않게 주소에 시각을 붙인다.
 await writeFile('dist/index.html', (await readFile('index.html', 'utf8')).replace('./score.js', `./score.js?v=${Date.now()}`));
