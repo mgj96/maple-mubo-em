@@ -23,7 +23,7 @@ flowchart TD
 | 캐릭터 닉네임 | [`build.mjs`](build.mjs)의 `NAMES` | 공개 |
 | 넥슨 API 키 | Settings > Secrets and variables > Actions의 `NEXON_API_KEY` | 비공개 |
 | 넥슨 분석 `app_id` | [`index.html`](index.html) 위쪽의 `analytics.js?app_id=` 뒤 숫자 | 공개 |
-| 아이콘과 공유 미리보기 | `icon.png`, `og.png`와 [`index.html`](index.html) 위쪽의 `og:` 줄 (복사해서 쓸 때는 주소도 내 것으로 변경) | 공개 |
+| 아이콘과 공유 미리보기 | [`icon.png`](icon.png), [`og.png`](og.png) | 공개 |
 | 갱신 간격 | [`.github/workflows/pages.yml`](.github/workflows/pages.yml)의 `cron` | 공개 |
 
 > [!WARNING]
@@ -40,6 +40,18 @@ flowchart TD
 
 3. **Commit changes**를 누르면 1~2분 뒤 페이지에 반영됩니다.
 
+## 내 이미지로 바꾸기
+
+지금 들어 있는 그림은 이 페이지 주인의 것입니다. 저장소를 가져다 쓴다면 **본인 이미지로 바꿔 주세요.**
+
+| 파일 | 쓰이는 곳 | 권장 크기 |
+| --- | --- | --- |
+| [`icon.png`](icon.png) | 브라우저 탭 아이콘, 휴대폰 홈 화면 아이콘 | 정사각형, 180x180 이상 |
+| [`og.png`](og.png) | 카카오톡, 디스코드 등에 링크를 붙였을 때 나오는 그림 | 1200x630 |
+
+1. 저장소 첫 화면에서 **Add file > Upload files**를 누르고, 같은 이름(`icon.png`, `og.png`)으로 만든 내 그림을 올립니다.
+2. [`index.html`](index.html) 위쪽에서 `og:url`과 `og:image`의 주소를 내 페이지 주소로 바꿉니다. 제목과 설명은 `<title>`, `description`, `og:title`, `og:description`에서 고칩니다.
+
 ## 처음부터 만들기
 
 내 저장소로 복사해 따로 운영할 때의 순서입니다.
@@ -49,7 +61,7 @@ flowchart TD
     S1["1. 저장소 복사 (Fork)"] --> S2["2. 넥슨 API 키 발급"]
     S2 --> S3["3. 비밀값 NEXON_API_KEY 등록"]
     S3 --> S4["4. Pages를 GitHub Actions로 설정"]
-    S4 --> S5["5. NAMES와 app_id 수정"]
+    S4 --> S5["5. NAMES, app_id, 이미지 수정"]
     S5 --> S6["6. Actions에서 실행"]
     S6 --> S7{"초록색 체크?"}
     S7 -->|예| S8["페이지 열기"]
@@ -61,7 +73,7 @@ flowchart TD
 2. **키 발급:** [넥슨 Open API](https://openapi.nexon.com/)에 로그인해 메이플스토리 애플리케이션을 등록하고 키를 복사합니다. 처음에는 개발 단계 키로도 됩니다.
 3. **키 등록:** 저장소의 **Settings > Secrets and variables > Actions > New repository secret**에서 Name에 `NEXON_API_KEY`, Secret에 키를 넣고 **Add secret**을 누릅니다. 키를 바꿀 때도 같은 곳에서 고칩니다.
 4. **Pages 설정:** **Settings > Pages > Build and deployment**의 Source를 **GitHub Actions**로 바꿉니다.
-5. **내 정보로 수정:** `NAMES`를 내 캐릭터로 바꿉니다. `index.html`의 넥슨 분석 스크립트는 내 `app_id`로 바꾸거나 그 줄을 지웁니다.
+5. **내 정보로 수정:** `NAMES`를 내 캐릭터로 바꿉니다. `index.html`의 넥슨 분석 스크립트는 내 `app_id`로 바꾸거나 그 줄을 지웁니다. 그림도 [내 이미지로 바꿉니다](#내-이미지로-바꾸기).
 6. **실행:** **Actions** 탭에서 워크플로 사용을 허용하고 **대시보드 갱신 > Run workflow**를 누릅니다.
 
 ## 결과 보기
@@ -91,7 +103,7 @@ flowchart TD
 | `build.mjs` | 넥슨 API에서 데이터를 받아 `dist` 폴더에 페이지를 만듭니다. |
 | `score.js` | 환산 점수를 계산하고 가장 센 프리셋을 고릅니다. |
 | `index.html` | 화면과 10개 테마입니다. |
-| `icon.png`, `og.png` | 탭 아이콘과 공유 미리보기 그림입니다. 새 문양은 [메이플스토리 길드 안내](https://maplestory.nexon.com/Guide/N23GameInformation/Articles/389)의 조합형 길드마크 예시이며 저작권은 넥슨에 있습니다. |
+| `icon.png`, `og.png` | 탭 아이콘과 공유 미리보기 그림입니다. |
 | `.github/workflows/pages.yml` | 자동 갱신과 배포 설정입니다. |
 
 내 컴퓨터에서 보려면 Node.js를 설치하고 `NEXON_API_KEY=키 node build.mjs`를 실행한 뒤 `npx serve dist`로 엽니다.
