@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 */2 * * *' # 2시간마다 (1회에 한 명당 9건 호출, 개발 단계 키 한도는 하루 1,000건)
+    - cron: '17 */2 * * *' # 2시간마다 (1회에 한 명당 10건 호출, 개발 단계 키 한도는 하루 1,000건)
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +22,7 @@ jobs:
       - run: node build.mjs
         env:
           NEXON_API_KEY: ${{ secrets.NEXON_API_KEY }}
+      - run: node mockup.mjs
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

@@ -46,9 +46,12 @@ const label = (date) => `${+date.slice(5, 7)}월 ${+date.slice(8)}일`;
 const changes = Object.fromEntries(dates.map((d) => [d, 0]));
 
 const rows = [];
+const current = []; // mockup.mjs가 쓰는 현재 장비
 for (const name of NAMES) {
   const { ocid } = await api('id', { character_name: name });
   const { character_class, item_equipment: now } = await api('character/item-equipment', { ocid });
+  const { final_stat } = await api('character/stat', { ocid });
+  current.push({ name, character_class, final_stat, equipment: now });
   const past = [];
   for (const date of dates) past.push([date, (await api('character/item-equipment', { ocid, date })).item_equipment ?? []]);
 
@@ -69,6 +72,7 @@ for (const name of NAMES) {
 const updated = new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'medium', timeStyle: 'short' });
 
 await mkdir('dist', { recursive: true });
+await writeFile('current.json', JSON.stringify(current));
 await writeFile('dist/index.html', `<!doctype html>
 <html lang="ko">
 <meta charset="utf-8">
