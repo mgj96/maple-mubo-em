@@ -19,35 +19,39 @@ h2, h3, h4 { font-weight: inherit; font-size: inherit; }
 .wp { width: 34px; height: 34px; object-fit: contain; image-rendering: pixelated; flex: none; }
 .og h4 { display: flex; justify-content: space-between; } .og li { display: flex; justify-content: space-between; gap: 10px; }
 .og li b { font-variant-numeric: tabular-nums; } .og .miss { opacity: .5; }
+.og li span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* 한 자리에서 캐릭터를 바꿔 보는 테마는 빈 줄까지 그려 높이를 고정한다 */
+.og .pad { display: none; } :is(.d7, .d10) .og .pad { display: flex; visibility: hidden; }
 #stage { overflow-x: clip; }
 #more { position: relative; max-width: 1172px; margin: 24px auto; padding: 0 16px; }
 /* 위쪽 막대: 색, 글꼴, 모서리, 그림자는 테마마다 변수로 바꾼다 */
-.bar { --bg: #111e; --fg: #fff; --on: #fff; --on-fg: #111; --r: 14px; --sh: 0 6px 24px #0006, 0 0 0 1px #fff3; --ft: 700 15px/1.2 "Noto Sans KR", sans-serif;
+.head { --bg: #111e; --fg: #fff; --on: #fff; --on-fg: #111; --r: 14px; --sh: 0 6px 24px #0006, 0 0 0 1px #fff3; --ft: 700 15px/1.2 "Noto Sans KR", sans-serif;
   position: relative; z-index: 50; display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; padding: 16px 16px 4px; color: var(--fg); font: var(--ft); }
 .mode, .theme > button, .menu { border-radius: var(--r); background: var(--bg); box-shadow: var(--sh); }
 .mode { grid-column: 2; display: flex; gap: 4px; padding: 5px; }
-.mode button, .menu a { padding: 10px 16px; border-radius: max(0px, var(--r) - 4px); }
+.mode button { width: 128px; height: 40px; white-space: nowrap; } .theme > button { width: 184px; height: 50px; justify-content: center; }
+.mode button, .menu a { padding: 0 12px; border-radius: max(0px, var(--r) - 4px); }
 .mode button[aria-pressed=true], .menu a[aria-current], .menu a:hover, .theme > button:hover { background: var(--on); color: var(--on-fg); }
 .theme { position: relative; justify-self: end; }
-.theme > button { display: flex; align-items: center; gap: 10px; padding: 14px 16px; white-space: nowrap; }
+.theme > button { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 .theme > button::after { content: ""; width: 8px; height: 8px; margin-top: -4px; border: solid; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; } .theme > button[aria-expanded=true]::after { transform: translateY(4px) rotate(225deg); }
-.menu { position: absolute; right: 0; top: calc(100% + 8px); display: grid; gap: 2px; width: max-content; padding: 6px; background: var(--menu, var(--bg)); animation: drop .16s ease-out; } .menu[hidden] { display: none; }
-.menu a { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; } .menu i { width: 18px; height: 18px; border-radius: 50%; box-shadow: 0 0 0 1px #8888; }
+.menu { position: absolute; right: 0; top: calc(100% + 8px); display: grid; gap: 2px; width: 236px; padding: 6px; background: var(--menu, var(--bg)); animation: drop .16s ease-out; } .menu[hidden] { display: none; }
+.menu a { height: 38px; white-space: nowrap; display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; } .menu i { width: 18px; height: 18px; border-radius: 50%; box-shadow: 0 0 0 1px #8888; }
 @keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
-.d1 .bar { --bg: #0a0418; --fg: #27f5ff; --on: #ff2e9a; --on-fg: #fff; --r: 10px; --sh: 0 0 0 2px #ff2e9a, 0 0 22px #ff2e9a88; --ft: 17px/1.2 "Do Hyeon", sans-serif; }
-.d2 .bar { --bg: #fff; --fg: #111; --on: #d7ff3e; --on-fg: #111; --r: 0px; --sh: 0 0 0 3px #111, 7px 7px 0 #111; --ft: 17px/1.2 "Black Han Sans", sans-serif; }
-.d3 .bar { --bg: #ffffff1f; --menu: #1d1a4af2; --on: #ffffffe6; --on-fg: #241a5c; --r: 18px; --sh: inset 0 0 0 1px #fff5, 0 12px 34px #0006; }
+.d1 .head { --bg: #0a0418; --fg: #27f5ff; --on: #ff2e9a; --on-fg: #fff; --r: 10px; --sh: 0 0 0 2px #ff2e9a, 0 0 22px #ff2e9a88; --ft: 17px/1.2 "Do Hyeon", sans-serif; }
+.d2 .head { --bg: #fff; --fg: #111; --on: #d7ff3e; --on-fg: #111; --r: 0px; --sh: 0 0 0 3px #111, 7px 7px 0 #111; --ft: 17px/1.2 "Black Han Sans", sans-serif; }
+.d3 .head { --bg: #ffffff1f; --menu: #1d1a4af2; --on: #ffffffe6; --on-fg: #241a5c; --r: 18px; --sh: inset 0 0 0 1px #fff5, 0 12px 34px #0006; }
 .d3 :is(.mode, .theme > button) { backdrop-filter: blur(16px); }
-.d4 .bar { --bg: #fffdf3; --fg: #3a3020; --on: linear-gradient(135deg, #ffe27a, #ff9fbf, #9fc4ff); --on-fg: #222; --r: 12px; --sh: 0 0 0 3px #c9982b, 0 10px 24px #0008; }
-.d5 .bar { --bg: linear-gradient(#3a1a78, #1c0d40); --on: linear-gradient(#ffd76a, #b9851c); --on-fg: #2a1800; --r: 12px; --sh: 0 0 0 1px #9a6bff, 0 0 26px #7a3cff88; --ft: 16px/1.2 "Black Han Sans", sans-serif; }
-.d6 .bar { --bg: #ece7dc; --fg: #111; --on: #ff3a1c; --on-fg: #111; --r: 0px; --sh: 0 0 0 3px #111; --ft: 900 15px/1.2 "Noto Sans KR", sans-serif; }
-.d7 .bar { --bg: linear-gradient(#39415f, #1c2136); --on: linear-gradient(#ffe600, #ff8a00); --on-fg: #111; --r: 0px; --sh: inset 0 0 0 2px #55608a, 0 8px 18px #0008; --ft: 18px/1.2 "Do Hyeon", sans-serif; }
+.d4 .head { --bg: #fffdf3; --fg: #3a3020; --on: linear-gradient(135deg, #ffe27a, #ff9fbf, #9fc4ff); --on-fg: #222; --r: 12px; --sh: 0 0 0 3px #c9982b, 0 10px 24px #0008; }
+.d5 .head { --bg: linear-gradient(#3a1a78, #1c0d40); --on: linear-gradient(#ffd76a, #b9851c); --on-fg: #2a1800; --r: 12px; --sh: 0 0 0 1px #9a6bff, 0 0 26px #7a3cff88; --ft: 16px/1.2 "Black Han Sans", sans-serif; }
+.d6 .head { --bg: #ece7dc; --fg: #111; --on: #ff3a1c; --on-fg: #111; --r: 0px; --sh: 0 0 0 3px #111; --ft: 900 15px/1.2 "Noto Sans KR", sans-serif; }
+.d7 .head { --bg: linear-gradient(#39415f, #1c2136); --on: linear-gradient(#ffe600, #ff8a00); --on-fg: #111; --r: 0px; --sh: inset 0 0 0 2px #55608a, 0 8px 18px #0008; --ft: 18px/1.2 "Do Hyeon", sans-serif; }
 .d7 :is(.mode, .theme > button) { transform: skewX(-12deg); }
-.d8 .bar { --bg: #fdfcf7; --fg: #222; --on: #d8343f; --on-fg: #fff; --r: 2px; --sh: 0 8px 18px #0006; --ft: 700 15px/1.2 "Nanum Gothic Coding", monospace; }
+.d8 .head { --bg: #fdfcf7; --fg: #222; --on: #d8343f; --on-fg: #fff; --r: 2px; --sh: 0 8px 18px #0006; --ft: 700 15px/1.2 "Nanum Gothic Coding", monospace; }
 .d8 .menu a + a { border-top: 1px dashed #aaa; }
-.d9 .bar { --bg: #f1edff; --fg: #4a3a9c; --on: #7a5cff; --on-fg: #fff; --r: 24px; --sh: 8px 10px 22px #8a7cc74d, -6px -6px 16px #fff, inset -4px -5px 10px #b9a9ff55, inset 4px 4px 8px #fff; --ft: 17px/1.2 "Jua", sans-serif; }
-.d10 .bar { --bg: linear-gradient(#3a3e48, #15171c); --on: linear-gradient(#fff 20%, #aab2c0 50%, #e6ebf4); --on-fg: #111; --r: 12px; --sh: inset 0 1px 0 #fff6, 0 0 0 1px #6c7482, 0 10px 24px #000; }
-@media (max-width: 860px) { .bar { grid-template-columns: 1fr; } .theme { grid-row: 1; } .mode { grid-column: 1; justify-self: center; } }
+.d9 .head { --bg: #f1edff; --fg: #4a3a9c; --on: #7a5cff; --on-fg: #fff; --r: 24px; --sh: 8px 10px 22px #8a7cc74d, -6px -6px 16px #fff, inset -4px -5px 10px #b9a9ff55, inset 4px 4px 8px #fff; --ft: 17px/1.2 "Jua", sans-serif; }
+.d10 .head { --bg: linear-gradient(#3a3e48, #15171c); --on: linear-gradient(#fff 20%, #aab2c0 50%, #e6ebf4); --on-fg: #111; --r: 12px; --sh: inset 0 1px 0 #fff6, 0 0 0 1px #6c7482, 0 10px 24px #000; }
+@media (max-width: 860px) { .head { grid-template-columns: 1fr; } .theme { grid-row: 1; } .mode { grid-column: 1; justify-self: center; } }
 :focus-visible { outline: 3px solid #4af; outline-offset: 2px; }
 
 /* 1 네온 아케이드 */
@@ -182,7 +186,7 @@ h2, h3, h4 { font-weight: inherit; font-size: inherit; }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
 </style>
-<div class="bar"><nav class="mode" aria-label="비교 방식"><button data-gear="">무기 기준</button><button data-gear="1">전체 장비 기준</button></nav><div class="theme"><button aria-expanded="false" aria-controls="menu">다른 테마로 보기</button><nav class="menu" id="menu" aria-label="테마" hidden></nav></div></div>
+<div class="head"><nav class="mode" aria-label="비교 방식"><button data-gear="">무기 기준</button><button data-gear="1">전체 장비 기준</button></nav><div class="theme"><button aria-expanded="false" aria-controls="menu">다른 테마로 보기</button><nav class="menu" id="menu" aria-label="테마" hidden></nav></div></div>
 <main id="stage">불러오는 중</main>
 <div id="more"></div>
 <script type="module">
@@ -203,10 +207,11 @@ const gearOpts = (p) => {
   const part = (slots) => gearPart(p, p.bestPreset, (i) => (slots ? slots.includes(i.slot) : !KNOWN.includes(i.slot)));
   const groups = Object.entries(PARTS).map(([name, parts]) => [name, Object.entries(parts).map(([n, slots]) => [n, part(slots)])]);
   const full = Math.max(...groups.flatMap(([, lines]) => lines.map((l) => l[1]))) / 100;
-  return groups.map(([name, lines]) => group(name, '환산 기여', lines, full)).join('');
+  return groups.map(([name, lines]) => group(name, '환산 기여', lines, full, name === '장신구' ? 5 : 3)).join('');
 };
-const group = (name, grade, lines, full = 40) => `<section class="og"><h4>${name}<span>${esc(grade ?? '')}</span></h4><ul>${lines.map(([text, s]) => `<li class="${s ? '' : 'miss'}" style="--p:${Math.min(100, s / full)}%"><span>${esc(text)}</span><b>${s ? num(s) : '-'}</b></li>`).join('')}</ul></section>`;
-const opts = (p) => { if (byGear) return `<div class="opts">${gearOpts(p)}</div>`; const w = p.weapon, f = (l) => [l, lineScore(p, l)]; return `<div class="opts">${group('잠재', w.grade, w.pot.map(f))}${group('에디셔널', w.addGrade, w.addPot.map(f))}${group('추옵', fl(p), addLines(p, w))}</div>`; };
+const short = (l) => l.replace(/^캐릭터 기준 | \(최대 \d+레벨\)$|^공격 시 (?=\d)/g, '');
+const group = (name, grade, lines, full = 40, rows = 3) => `<section class="og"><h4>${name}<span>${esc(grade ?? '')}</span></h4><ul>${lines.map(([text, s]) => `<li class="${s ? '' : 'miss'}" style="--p:${Math.min(100, s / full)}%"><span title="${esc(text)}">${esc(short(text))}</span><b>${s ? num(s) : '-'}</b></li>`).join('')}${'<li class="pad">-</li>'.repeat(Math.max(0, rows - lines.length))}</ul></section>`;
+const opts = (p) => { if (byGear) return `<div class="opts">${gearOpts(p)}</div>`; const w = p.weapon, f = (l) => [l, lineScore(p, l)]; return `<div class="opts">${group('잠재', w.grade, w.pot.map(f))}${group('에디셔널', w.addGrade, w.addPot.map(f))}${group('추옵', fl(p), addLines(p, w), 40, 5)}</div>`; };
 const each = (f, list = people) => list.map(f).join('');
 const day = new Date(updated).toLocaleDateString('ko-KR');
 const NEON = ['#ffe94a', '#ff6bc1', '#4dff9d', '#27f5ff', '#ff9a4a', '#b78bff', '#ff6b6b', '#9aa3b8'];
@@ -293,7 +298,7 @@ button { font: inherit; color: inherit; background: #1d222b; border: 1px solid #
 h4 { font-size: 13px; font-weight: 400; color: #a3abb8; } h4 b { color: var(--g); }
 .rare { --g: var(--rare); } .epic { --g: var(--epic); } .unique { --g: var(--unique); } .legendary { --g: var(--legendary); } .none { --g: var(--none); }
 li i { float: right; font-style: normal; font-variant-numeric: tabular-nums; color: #a3abb8; }
-.sheet { display: grid; grid-template-columns: 1fr 364px 1fr; gap: 20px; padding: 16px; border-top: 1px solid #2e3541; }
+.sheet { display: grid; grid-template-columns: minmax(0, 1fr) 364px minmax(0, 1fr); gap: 20px; padding: 16px; border-top: 1px solid #2e3541; }
 .specs li { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid #2e3541; }
 .window { display: grid; grid-template-columns: repeat(7, 48px); grid-auto-rows: 48px; gap: 4px; }
 .avatar { grid-area: 1 / 3 / 5 / 6; display: flex; align-items: center; justify-content: center; background: #14171d; border-radius: 6px; overflow: hidden; }
@@ -301,9 +306,10 @@ li i { float: right; font-style: normal; font-variant-numeric: tabular-nums; col
 .slot { position: relative; padding: 4px; border: 2px solid var(--g); background: #2a313d; }
 .slot img { width: 100%; height: 100%; object-fit: contain; }
 .slot[aria-pressed=true] { background: #4a5568; }
-.presets { display: flex; gap: 6px; margin-top: 10px; } .presets button { padding: 6px 10px; } .presets small { display: block; } [aria-pressed=true] small { color: inherit; }
+.specs, .detail { height: 500px; overflow-y: auto; } .specs > small { display: block; min-height: 42px; } .detail .name { min-height: 42px; }
+.presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; } .presets button { height: 54px; padding: 4px; white-space: nowrap; } .presets small { display: block; } [aria-pressed=true] small { color: inherit; }
 .detail section { margin-top: 8px; }
-@media (max-width: 960px) { .sheet { grid-template-columns: 1fr; padding: 12px 0; justify-items: center; } .specs, .detail { width: 100%; } .window { grid-template-columns: repeat(7, 1fr); width: 100%; max-width: 360px; } .presets { flex-wrap: wrap; } }
+@media (max-width: 960px) { .sheet { grid-template-columns: minmax(0, 1fr); padding: 12px 0; justify-items: center; } .specs, .detail { width: 100%; } .window { grid-template-columns: repeat(7, 1fr); width: 100%; max-width: 360px; } }
 </style><details><summary></summary><div class="names"></div><div id="gear"></div></details>${FORMULA}
 <footer>${new Date(updated).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' })} 기준, 가장 센 프리셋으로 비교. Data based on NEXON Open API</footer>`;
 let shown;
