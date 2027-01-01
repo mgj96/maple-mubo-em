@@ -1,7 +1,7 @@
 // 캐릭터별 스탯, 현재 장비, 프리셋, 최근 7일 장비를 조회해 dist/data.json을 만든다. 화면은 index.html이 그린다.
 import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 
-const NAMES = ['넌대체왜', '든늑', '머하냐진짜아', '곱슬죠아', '저거나잖아', '기린흑전사', '차춤죽'];
+const NAMES = ['넌대체왜', '든늑', '머하냐진짜아', '곱슬죠아', '저거나잖아', '기린흑전사', '차춤죽', '쉐꽹'];
 const DAYS = 7;
 const SITE = 'https://mgj96.github.io/maple-mubo-em';
 
