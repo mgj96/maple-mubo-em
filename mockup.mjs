@@ -23,6 +23,10 @@ function potential(label, item, prefix, stat) {
   }).join('')}</ul></section>`;
 }
 
+// 무기의 보공 합계: 잠재 + 에디셔널 + 추옵
+const bossDamage = (item) => [...options(item, ''), ...options(item, 'additional_')]
+  .reduce((sum, line) => sum + +(line.match(/^보스 몬스터 (?:공격 시 )?데미지\s*:?\s*\+(\d+)%$/)?.[1] ?? 0), +(item.item_add_option?.boss_damage ?? 0));
+
 function addOption(item, stat) {
   const a = item.item_add_option ?? {};
   return [[stat, a[stat.toLowerCase()]], stat === 'INT' ? ['마력', a.magic_power] : ['공격력', a.attack_power],
@@ -35,16 +39,18 @@ const ranked = people.map((p) => {
   const stat = stats.sort((a, b) => b[1] - a[1])[0][0];
   const weapon = p.equipment.find((i) => i.item_equipment_slot === '무기');
   const liberated = /^(제네시스|데스티니) /.test(weapon?.item_name ?? '');
-  return { ...p, stat, weapon, liberated, total: weapon ? score(weapon, '', stat) + score(weapon, 'additional_', stat) : 0 };
+  return { ...p, stat, weapon, liberated, boss: weapon ? bossDamage(weapon) : 0, total: weapon ? score(weapon, '', stat) + score(weapon, 'additional_', stat) : 0 };
 }).sort((a, b) => b.liberated - a.liberated || b.total - a.total);
 const best = Math.max(...ranked.map((p) => p.total), 1);
 
-const row = ({ name, character_class, stat, weapon, liberated, total }) => `<li class="row${liberated ? '' : ' not-yet'}">
-<div class="rank">${liberated ? 1 + ranked.filter((o) => o.liberated && o.total > total).length : '미해방'}</div>
+const place = (p, by) => 1 + ranked.filter((o) => o.liberated && o[by] > p[by]).length;
+const row = ({ name, character_class, stat, weapon, liberated, boss, total }) => `<li class="row${liberated ? '' : ' not-yet'}">
+<div class="rank">${liberated ? place({ total }, 'total') : '미해방'}</div>
 <div class="who"><h2>${esc(name)}<small>${esc(character_class)}</small></h2>${weapon ? `<p><img src="${esc(weapon.item_icon)}" alt="">${esc(weapon.item_name)}</p>
 <small>추옵 ${addOption(weapon, stat) || '없음'}</small>` : '무기 미장착'}</div>
 ${weapon ? potential('잠재', weapon, '', stat) + potential('에디셔널', weapon, 'additional_', stat) : '<div></div><div></div>'}
-<div class="score"><strong>${total}</strong>점<div class="bar"><div style="width:${total / best * 100}%"></div></div></div>
+<div class="score"><strong>${total}</strong>점<div class="bar"><div style="width:${total / best * 100}%"></div></div>
+<p class="boss${liberated && place({ boss }, 'boss') === 1 ? ' top' : ''}">보공 ${liberated ? `${place({ boss }, 'boss')}등 ` : ''}+${boss}%급</p></div>
 </li>`;
 
 const gear = ({ name, equipment }) => `<article><h3>${esc(name)}</h3><div class="items">${equipment.filter((i) => i.item_equipment_slot !== '무기').map((i) =>
@@ -65,7 +71,7 @@ header, footer, small { color: #a3abb8; font-size: 13px; font-weight: 400; }
 h1 { color: #e8ebf0; font-size: 22px; }
 ol, ul { list-style: none; padding: 0; }
 ol { margin: 16px 0 32px; }
-.row { display: grid; grid-template-columns: 56px 1.3fr 1.2fr 1.2fr 110px; gap: 16px; align-items: center; background: #1d222b; border-radius: 8px; padding: 12px 16px; margin-bottom: 8px; }
+.row { display: grid; grid-template-columns: 56px 1.3fr 1.2fr 1.2fr 130px; gap: 16px; align-items: center; background: #1d222b; border-radius: 8px; padding: 12px 16px; margin-bottom: 8px; }
 .rank { font-size: 28px; font-weight: 700; text-align: center; }
 .row:first-child .rank, .row:first-child .score strong { color: var(--unique); }
 .not-yet .rank { font-size: 13px; font-weight: 400; color: #a3abb8; }
@@ -78,6 +84,7 @@ li i { float: right; font-style: normal; font-variant-numeric: tabular-nums; col
 .miss { color: #78818f; }
 .score { text-align: right; } .score strong { font-size: 24px; margin-right: 2px; }
 .bar { height: 4px; background: #2e3541; border-radius: 2px; margin-top: 4px; } .bar div { height: 100%; background: #e8ebf0; border-radius: 2px; margin-left: auto; }
+.boss { justify-content: flex-end; margin-top: 6px; font-size: 13px; color: #a3abb8; } .boss.top { color: var(--unique); font-weight: 700; }
 .find { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
 button, input { font: inherit; color: #e8ebf0; background: #1d222b; border: 1px solid #3a4250; border-radius: 6px; padding: 6px 12px; }
 button { cursor: pointer; } input { flex: 1; min-width: 200px; }
@@ -85,9 +92,9 @@ article { margin: 16px 0; } h3 { font-size: 16px; margin-bottom: 6px; }
 #gear { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0 12px; } .items { display: grid; gap: 8px; }
 .item { background: #1d222b; border-radius: 8px; padding: 12px; } .item section { margin-top: 8px; }
 [hidden] { display: none; }
-@media (max-width: 860px) { .row { grid-template-columns: 48px 1fr 84px; gap: 10px; } .row section { grid-column: 1 / -1; } .score { grid-area: 1 / 3; } }
+@media (max-width: 860px) { .row { grid-template-columns: 48px 1fr 112px; gap: 10px; } .row section { grid-column: 1 / -1; } .score { grid-area: 1 / 3; } }
 </style>
-<header><h1>해방무기 랭킹</h1>${esc(updated)} 기준, 현재 착용 무기. 점수는 옵션 1%당 공격력(마법 직업은 마력) 3점, 보공·데미지·방무·주스탯·올스탯 1점이며 추옵은 넣지 않았습니다.</header>
+<header><h1>해방무기 랭킹</h1>${esc(updated)} 기준, 현재 착용 무기. 점수는 옵션 1%당 공격력(마법 직업은 마력) 3점, 보공·데미지·방무·주스탯·올스탯 1점이며 추옵은 넣지 않았습니다. 보공 등수는 잠재·에디셔널·추옵의 보공을 더한 값으로 매깁니다.</header>
 <main><ol>${ranked.map(row).join('\n')}</ol>
 <h2>다른 부위 찾기</h2>
 <div class="find"><input type="search" placeholder="부위나 아이템 이름 (예: 모자, 반지)" aria-label="다른 부위 검색">${['보조무기', '엠블렘'].map((s) => `<button>${s}</button>`).join('')}</div>
