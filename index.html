@@ -246,7 +246,7 @@ import { esc, sum, num, GRADES, updated, everyone, people, choose, measure, weap
 import { toPerson } from './person.js';
 import { openBattle, closeBattle } from './battle.js';
 
-const LOOKUP = ''; // 닉네임을 조회해 주는 Cloudflare Worker 주소 (worker 폴더). 비우면 닉네임 입력 칸이 나오지 않는다.
+const LOOKUP = 'https://maple-mubo-lookup.akrhkdwp2789.workers.dev/'; // 닉네임을 조회해 주는 Cloudflare Worker 주소 (worker 폴더). 비우면 닉네임 입력 칸이 나오지 않는다.
 
 const $ = (q) => document.querySelector(q);
 const rank = (p) => (p.ranked ? place(p) : '미해방');
