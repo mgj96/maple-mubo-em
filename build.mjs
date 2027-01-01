@@ -1,11 +1,13 @@
-// 네 캐릭터의 무기·보조무기·엠블렘 잠재를 조회해 dist/index.html 한 장을 만든다.
+// 여러 캐릭터의 무기·보조무기·엠블렘 잠재를 현재와 최근 7일치 조회해 dist/index.html 한 장을 만든다.
 import { mkdir, writeFile } from 'node:fs/promises';
 
-const NAMES = ['넌대체왜', '든늑', '머하냐진짜아', '곱슬죠아'];
+const NAMES = ['넌대체왜', '든늑', '머하냐진짜아', '곱슬죠아', '저거나잖아', '기린흑전사'];
 const SLOTS = ['무기', '보조무기', '엠블렘'];
+const DAYS = 7;
 const GRADES = { 레어: 'rare', 에픽: 'epic', 유니크: 'unique', 레전드리: 'legendary' };
 
 async function api(path, params) {
+  await new Promise((done) => setTimeout(done, 250)); // 개발 단계 키 한도: 초당 5회
   const res = await fetch(`https://open.api.nexon.com/maplestory/v1/${path}?${new URLSearchParams(params)}`, {
     headers: { 'x-nxopen-api-key': process.env.NEXON_API_KEY },
   });
@@ -15,27 +17,52 @@ async function api(path, params) {
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
-function potential(label, grade, options) {
-  const lines = options.filter(Boolean);
+const options = (item, prefix) => [1, 2, 3].map((n) => item[`${prefix}potential_option_${n}`]).filter(Boolean);
+const key = (item) => item && JSON.stringify([item.item_name, ...['', 'additional_'].flatMap((p) => [item[`${p}potential_option_grade`], options(item, p)])]);
+
+// other를 주면 거기에 없는 옵션을 강조한다.
+function potential(label, prefix, item, other) {
+  const grade = item[`${prefix}potential_option_grade`];
+  const lines = options(item, prefix);
+  const same = other && options(other, prefix);
   return `<section class="pot ${GRADES[grade] ?? 'none'}">
 <h4>${label}<b>${esc(grade ?? '없음')}</b></h4>
-${lines.length ? `<ul>${lines.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}</section>`;
+${lines.length ? `<ul>${lines.map((o) => `<li${same && !same.includes(o) ? ' class="diff"' : ''}>${esc(o)}</li>`).join('')}</ul>` : ''}</section>`;
 }
 
-function itemCell(slot, item) {
-  if (!item) return `<div class="item"><h3><small>${slot}</small>미장착</h3></div>`;
-  return `<div class="item">
-<h3><img src="${esc(item.item_icon)}" alt=""><span><small>${slot}</small>${esc(item.item_name)}</span></h3>
-${potential('잠재', item.potential_option_grade, [item.potential_option_1, item.potential_option_2, item.potential_option_3])}
-${potential('에디셔널', item.additional_potential_option_grade, [item.additional_potential_option_1, item.additional_potential_option_2, item.additional_potential_option_3])}
-</div>`;
+function itemBody(slot, item, other) {
+  if (!item) return `<h3><span><small>${slot}</small>미장착</span></h3>`;
+  return `<h3><img src="${esc(item.item_icon)}" alt=""><span><small>${slot}</small>${esc(item.item_name)}</span></h3>
+${potential('잠재', '', item, other)}
+${potential('에디셔널', 'additional_', item, other)}`;
 }
+
+const find = (equipment, slot) => equipment.find((i) => i.item_equipment_slot === slot);
+
+// 전일 데이터는 다음날 오전 2시(KST)부터 조회되므로 2시간을 뺀 날짜의 전날부터 센다.
+const dates = Array.from({ length: DAYS }, (_, i) =>
+  new Date(Date.now() + (9 - 2 - 24 * (i + 1)) * 3600e3).toISOString().slice(0, 10));
+const label = (date) => `${+date.slice(5, 7)}월 ${+date.slice(8)}일`;
+const changes = Object.fromEntries(dates.map((d) => [d, 0]));
 
 const rows = [];
 for (const name of NAMES) {
   const { ocid } = await api('id', { character_name: name });
-  const { character_class, item_equipment } = await api('character/item-equipment', { ocid });
-  const cells = SLOTS.map((slot) => itemCell(slot, item_equipment.find((i) => i.item_equipment_slot === slot)));
+  const { character_class, item_equipment: now } = await api('character/item-equipment', { ocid });
+  const past = [];
+  for (const date of dates) past.push([date, (await api('character/item-equipment', { ocid, date })).item_equipment ?? []]);
+
+  const cells = SLOTS.map((slot) => {
+    const item = find(now, slot);
+    const history = past.map(([date, equipment]) => {
+      const old = find(equipment, slot);
+      if (!equipment.length) return `<div class="past" data-date="${date}" hidden>${label(date)} 기록 없음</div>`;
+      if (key(old) === key(item)) return `<div class="past" data-date="${date}" hidden>${label(date)}과 같음</div>`;
+      changes[date]++;
+      return `<div class="past changed" data-date="${date}" hidden><strong>${label(date)} 장비</strong>${itemBody(slot, old, item)}</div>`;
+    });
+    return `<div class="item" data-slot="${slot}">${itemBody(slot, item)}${history.join('')}</div>`;
+  });
   rows.push(`<article><h2>${esc(name)}<small>${esc(character_class ?? '')}</small></h2><div class="items">${cells.join('')}</div></article>`);
 }
 
@@ -67,11 +94,36 @@ h4 { display: flex; justify-content: space-between; font-size: 13px; font-weight
 h4 b { color: var(--g); }
 ul { list-style: none; padding: 0; }
 .rare { --g: var(--rare); } .epic { --g: var(--epic); } .unique { --g: var(--unique); } .legendary { --g: var(--legendary); } .none { --g: var(--none); }
+nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+button, select { font: inherit; color: #e8ebf0; background: #1d222b; border: 1px solid #3a4250; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+button[aria-pressed=true] { background: #e8ebf0; color: #14171d; }
+.past { margin-top: 8px; padding-top: 10px; border-top: 2px solid #3a4250; color: #a3abb8; font-size: 13px; }
+.changed { border-color: var(--unique); color: inherit; font-size: inherit; }
+.changed strong { color: var(--unique); font-size: 13px; }
+.diff { color: var(--unique); }
+main.by-slot { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0 12px; }
+.by-slot .items { grid-template-columns: 1fr; }
+[hidden] { display: none; }
 @media (max-width: 760px) { .items { grid-template-columns: 1fr; } h3 { min-height: 0; } }
 </style>
-<header><h1>무보엠 대시보드</h1>${esc(updated)} 기준, 현재 착용 장비</header>
+<header><h1>무보엠 대시보드</h1>${esc(updated)} 기준, 현재 착용 장비
+<nav>
+${['사람별', ...SLOTS].map((v, i) => `<button data-view="${i ? v : ''}" aria-pressed="${!i}">${v}</button>`).join('')}
+<select aria-label="비교할 날짜"><option value="">날짜 비교 안 함</option>${dates.map((d) => `<option value="${d}">${label(d)}과 비교 (${changes[d] ? `${changes[d]}곳 다름` : '변화 없음'})</option>`).join('')}</select>
+</nav></header>
 <main>${rows.join('\n')}</main>
 <footer>Data based on NEXON Open API</footer>
+<script>
+const $ = (q) => document.querySelectorAll(q);
+$('button').forEach((b) => b.onclick = () => {
+  $('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  document.querySelector('main').classList.toggle('by-slot', b.dataset.view);
+  $('.item').forEach((i) => i.hidden = b.dataset.view && i.dataset.slot !== b.dataset.view);
+});
+const select = document.querySelector('select');
+select.onchange = () => $('.past').forEach((p) => p.hidden = p.dataset.date !== select.value);
+select.value = '';
+</script>
 </html>
 `);
 console.log(`dist/index.html 생성 완료 (${NAMES.length}명)`);
