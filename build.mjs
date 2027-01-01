@@ -30,9 +30,9 @@ const trim = (equipment) => (equipment ?? []).map((i) => ({
 
 // 코드만 고쳐 올릴 때는 하루 한도를 아끼려고 배포된 데이터를 다시 쓰고, 새로 추가한 사람만 조회한다.
 // 저장하는 항목을 바꿨다면 Actions에서 직접 실행해 전부 새로 받는다.
-const old = process.env.GITHUB_EVENT_NAME === 'push'
-  ? await (await fetch('https://mgj96.github.io/maple-mubo-em/data.json')).json()
-  : { people: [] };
+const [owner, repo] = (process.env.GITHUB_REPOSITORY ?? '').split('/');
+const published = process.env.GITHUB_EVENT_NAME === 'push' ? await fetch(`https://${owner}.github.io/${repo}/data.json`) : null;
+const old = published?.ok ? await published.json() : { people: [] }; // 첫 배포라 아직 없으면 전부 조회한다
 
 const people = [];
 for (const name of NAMES) {
