@@ -11,14 +11,13 @@ header p, footer, small { color: #a3abb8; font-size: 13px; font-weight: 400; }
 h1 { font-size: 22px; }
 ol, ul { list-style: none; padding: 0; }
 ol { margin: 16px 0 32px; }
-button, select { font: inherit; color: #e8ebf0; background: #1d222b; border: 1px solid #3a4250; border-radius: 6px; padding: 6px 12px; }
-button, select { cursor: pointer; }
+button { font: inherit; color: #e8ebf0; background: #1d222b; border: 1px solid #3a4250; border-radius: 6px; padding: 6px 12px; }
+button { cursor: pointer; }
 button[aria-pressed=true] { background: #e8ebf0; color: #14171d; }
-header select { margin-top: 12px; }
 .person { background: #1d222b; border-radius: 8px; margin-bottom: 8px; }
 .row { display: grid; grid-template-columns: 56px 1.3fr 1.2fr 1.2fr 140px; gap: 16px; align-items: center; padding: 12px 16px; }
 .rank { font-size: 28px; font-weight: 700; text-align: center; }
-.first > .row:first-child :is(.rank, .score strong) { color: var(--unique); }
+.first .rank, .first .score strong { color: var(--unique); }
 .not-yet .rank { font-size: 13px; font-weight: 400; color: #a3abb8; }
 h2 { font-size: 17px; } h2 small { margin-left: 8px; }
 .name { display: flex; align-items: center; gap: 8px; }
@@ -31,8 +30,6 @@ li i { float: right; font-style: normal; font-variant-numeric: tabular-nums; col
 .bar { height: 4px; background: #2e3541; border-radius: 2px; margin: 4px 0; } .bar div { height: 100%; background: #e8ebf0; border-radius: 2px; margin-left: auto; }
 .flame { font-size: 13px; color: #a3abb8; } .flame.top { color: var(--unique); font-weight: 700; }
 .open { margin-top: 6px; padding: 2px 10px; font-size: 13px; }
-.old { border-top: 2px solid var(--unique); } .old .rank { font-size: 13px; color: var(--unique); }
-.same { padding: 0 16px 10px 88px; font-size: 13px; color: #a3abb8; }
 .sheet { display: grid; grid-template-columns: 1fr 364px 1fr; gap: 20px; padding: 16px; border-top: 1px solid #2e3541; }
 .specs li { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid #2e3541; }
 .window { display: grid; grid-template-columns: repeat(7, 48px); grid-auto-rows: 48px; gap: 4px; }
@@ -41,30 +38,25 @@ li i { float: right; font-style: normal; font-variant-numeric: tabular-nums; col
 .slot { position: relative; padding: 4px; border: 2px solid var(--g); background: #2a313d; }
 .slot img { width: 100%; height: 100%; object-fit: contain; }
 .slot[aria-pressed=true] { background: #4a5568; }
-.slot.changed::after { content: ''; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--unique); }
 .presets { display: flex; gap: 6px; margin-top: 10px; }
-.detail section { margin-top: 8px; } .detail hr { border: 0; border-top: 2px solid var(--unique); margin: 12px 0; }
+.detail section { margin-top: 8px; }
 #formula { background: #1d222b; border-radius: 8px; padding: 16px; }
-#formula p { color: #a3abb8; margin: 6px 0; } .scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; margin: 10px 0; } th, td { text-align: left; padding: 6px 12px 6px 0; border-top: 1px solid #2e3541; } th { font-size: 13px; font-weight: 400; color: #a3abb8; } td:last-child, th:last-child { text-align: right; padding-right: 0; white-space: nowrap; }
+#formula summary { cursor: pointer; font-weight: 700; } #formula p { color: #a3abb8; margin: 8px 0; }
+table { border-collapse: collapse; width: 100%; max-width: 420px; margin: 10px 0; } th, td { text-align: left; padding: 6px 12px 6px 0; border-top: 1px solid #2e3541; } th { font-size: 13px; font-weight: 400; color: #a3abb8; } td:last-child, th:last-child { text-align: right; padding-right: 0; white-space: nowrap; }
 footer { margin-top: 24px; }
 @media (max-width: 960px) {
   .row { grid-template-columns: 48px 1fr 120px; gap: 10px; } .row section { grid-column: 1 / -1; } .score { grid-area: 1 / 3; }
-  .same { padding-left: 16px; } .sheet { grid-template-columns: 1fr; padding: 12px; justify-items: center; } .specs, .detail { width: 100%; } .window { grid-template-columns: repeat(7, 1fr); width: 100%; max-width: 360px; }
+  .sheet { grid-template-columns: 1fr; padding: 12px; justify-items: center; } .specs, .detail { width: 100%; } .window { grid-template-columns: repeat(7, 1fr); width: 100%; max-width: 360px; }
 }
 </style>
-<header><h1>스카니아 noAnswer 길드 해방무기</h1><p id="about">불러오는 중</p><select id="date" aria-label="비교할 날짜"><option value="">날짜 비교 안 함</option></select></header>
+<header><h1>스카니아 noAnswer 길드 해방무기</h1><p id="about">불러오는 중</p></header>
 <main><ol id="ranking"></ol>
 <section id="formula"></section></main>
 <footer>Data based on NEXON Open API</footer>
 <script type="module">
+import { esc, num, GRADES, weaponOf, lineScore, addLines, addScore, flameTier, flameText, best, place, FORMULA, updated, people } from './score.js';
+
 const $ = (q) => document.querySelector(q);
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-const sum = (list, f) => list.reduce((total, x) => total + f(x), 0);
-const mean = (list, f) => sum(list, f) / list.length;
-const num = (n) => Math.round(n).toLocaleString('ko-KR');
-const GRADES = { 레어: 'rare', 에픽: 'epic', 유니크: 'unique', 레전드리: 'legendary' };
-const BOSS_DEFENSE = 3; // 방어율 300%
 // 장비창 위치: [행, 열]
 const SLOTS = {
   반지1: [1, 1], 반지2: [2, 1], 반지3: [3, 1], 반지4: [4, 1], 벨트: [5, 1], '포켓 아이템': [6, 1],
@@ -74,77 +66,6 @@ const SLOTS = {
   망토: [1, 7], 장갑: [2, 7], 신발: [3, 7], '기계 심장': [4, 7],
 };
 
-const { updated, dates, people } = await (await fetch('data.json', { cache: 'no-cache' })).json();
-const label = (date) => `${+date.slice(5, 7)}월 ${+date.slice(8)}일`;
-const weaponOf = (gear) => gear.find((i) => i.slot === '무기');
-const percent = (line) => { const m = line.match(/^(.+?)\s*:?\s*\+(\d+)%$/); return m ? [m[1].replace('공격 시 ', ''), +m[2]] : []; };
-const sumPercent = (gear, names) => sum(gear.flatMap((i) => [...i.pot, ...i.addPot]), (l) => { const [n, v] = percent(l); return names.includes(n) ? v : 0; });
-
-for (const p of people) {
-  p.main = ['STR', 'DEX', 'INT', 'LUK'].reduce((a, b) => (p.stat[b] > p.stat[a] ? b : a));
-  p.power = p.main === 'INT' ? '마력' : '공격력';
-}
-
-// 환산 기준 스펙: 전원의 평균. 같은 옵션이면 누가 끼든 같은 점수가 나온다.
-const spec = {
-  main: mean(people, (p) => p.stat[p.main]),
-  sub: mean(people, (p) => p.stat[{ STR: 'DEX', DEX: 'STR', INT: 'LUK', LUK: 'DEX' }[p.main]]),
-  mainRate: mean(people, (p) => sumPercent(p.now, [p.main, '올스탯']) + sum(p.now, (i) => +(i.add?.all_stat ?? 0))),
-  powerRate: mean(people, (p) => sumPercent(p.now, [p.power])),
-  damage: mean(people, (p) => p.stat['데미지'] + p.stat['보스 몬스터 데미지']),
-  ignore: mean(people, (p) => p.stat['방어율 무시']),
-};
-const powerTotal = (p) => mean(people.filter((o) => o.power === p.power), (o) => o.stat[p.power]);
-const byGain = (gain) => gain * (4 * spec.main + spec.sub) / 4; // 화력 증가율 → 주스탯
-const flatMain = (v) => v * (1 + spec.mainRate / 100);
-
-function convert(p, name, v) {
-  if (name === p.main || name === '올스탯') return v / 100 * spec.main / (1 + spec.mainRate / 100);
-  if (name === p.power) return byGain(v / (100 + spec.powerRate));
-  if (name === '보스 몬스터 데미지' || name === '데미지') return byGain(v / (100 + spec.damage));
-  if (name === '몬스터 방어율 무시') {
-    const pass = (rest) => 1 - BOSS_DEFENSE * rest;
-    const rest = 1 - spec.ignore / 100;
-    return byGain(pass(rest * (1 - v / 100)) / pass(rest) - 1);
-  }
-  return 0;
-}
-function lineScore(p, line) {
-  const perLevel = line.match(/9레벨 당 (\w+) \+(\d+)/);
-  if (perLevel) return perLevel[1] === p.main ? flatMain(Math.floor(p.level / 9) * perLevel[2]) : 0;
-  return convert(p, ...percent(line));
-}
-const addLines = (p, i) => [[p.main, i.add?.[p.main.toLowerCase()], '', flatMain],
-  [p.power, i.add?.[p.power === '마력' ? 'magic_power' : 'attack_power'], '', (v) => byGain(v * (1 + spec.powerRate / 100) / powerTotal(p))],
-  ['보공', i.add?.boss_damage, '%', (v) => convert(p, '데미지', v)], ['데미지', i.add?.damage, '%', (v) => convert(p, '데미지', v)],
-  ['올스탯', i.add?.all_stat, '%', (v) => convert(p, '올스탯', v)]]
-  .filter(([, v]) => +v).map(([n, v, unit, f]) => [`${n} +${v}${unit}`, f(+v)]);
-const addScore = (p, i) => sum(addLines(p, i), (l) => l[1]);
-const scoreOf = (p, i) => (i ? sum([...i.pot, ...i.addPot], (l) => lineScore(p, l)) + addScore(p, i) : 0);
-
-// 보스 장비 무기의 공격력(마력) 추옵: 1추가 7단계, 5추가 3단계
-function flameTier(p, i) {
-  const [base, value] = p.power === '마력' ? [i.base.magic, +i.add?.magic_power] : [i.base.attack, +i.add?.attack_power];
-  const grade = [1, 2, 3, 4, 5].find((g) => {
-    const step = 8 - g;
-    return value === Math.ceil(base * (Math.floor(i.base.level / 40) + 1) * step * 1.1 ** (step - 3) / 100);
-  });
-  return grade ? `${grade}추` : value ? '추옵 단계 모름' : '공격력 추옵 없음';
-}
-// 공격력을 뺀 나머지 추옵을 보공 %로 바꾼 값. 보공과 데미지는 1:1이다.
-const flamePercent = (p, i) => +(i.add?.boss_damage ?? 0) + +(i.add?.damage ?? 0)
-  + (flatMain(+(i.add?.[p.main.toLowerCase()] ?? 0)) + convert(p, '올스탯', +(i.add?.all_stat ?? 0))) / convert(p, '데미지', 1);
-const flameText = (p, i) => `${flameTier(p, i)} +${Math.round(flamePercent(p, i))}%급`;
-
-for (const p of people) {
-  p.weapon = weaponOf(p.now);
-  p.liberated = /^(제네시스|데스티니) /.test(p.weapon?.name ?? '');
-  p.total = scoreOf(p, p.weapon);
-}
-people.sort((a, b) => b.liberated - a.liberated || b.total - a.total);
-const best = Math.max(1, ...people.map((p) => p.total));
-const place = (p) => 1 + people.filter((o) => o.liberated && Math.round(o.total) > Math.round(p.total)).length;
-
 const potential = (title, grade, lines, p) => `<section class="${GRADES[grade] ?? 'none'}"><h4>${title} <b>${esc(grade ?? '없음')}</b></h4><ul>${lines.map((l) => {
   const s = p && lineScore(p, l);
   return `<li${p && !s ? ' class="miss"' : ''}>${esc(l)}${s ? `<i>${num(s)}</i>` : ''}</li>`;
@@ -153,37 +74,21 @@ const title = (i) => `<p class="name"><img src="${esc(i.icon)}" alt=""><span>${e
 const flame = (p, i) => `<p class="flame${flameTier(p, i) === '1추' ? ' top' : ''}">${flameText(p, i)}</p>`;
 const weaponCells = (p, i) => (i ? potential('잠재', i.grade, i.pot, p) + potential('에디셔널', i.addGrade, i.addPot, p) : '<section></section><section></section>');
 const addText = (p, i) => (i ? `<small>추옵 ${addLines(p, i).map((l) => l[0]).join(', ') || '없음'} (${num(addScore(p, i))})</small>` : '');
-const key = (i) => i && JSON.stringify([i.name, i.star, i.add, i.grade, i.pot, i.addGrade, i.addPot]);
 
 const OPTIONS = { str: 'STR', dex: 'DEX', int: 'INT', luk: 'LUK', all_stat: '올스탯', max_hp: '최대 HP', attack_power: '공격력', magic_power: '마력', boss_damage: '보스 몬스터 데미지', ignore_monster_armor: '몬스터 방어율 무시', damage: '데미지' };
 const detail = (i) => `${title(i)}<small>${esc(i.slot)}${i.scroll ? `, 주문서 ${i.scroll}회` : ''}</small>
 <ul>${Object.entries(OPTIONS).filter(([k]) => +i.total?.[k]).map(([k, n]) => `<li>${n} +${i.total[k]}${/all|boss|ignore|damage/.test(k) ? '%' : ''}${+i.add?.[k] ? `<i>추옵 +${i.add[k]}</i>` : ''}</li>`).join('')}</ul>
 ${i.grade ? potential('잠재', i.grade, i.pot) : ''}${i.addGrade ? potential('에디셔널', i.addGrade, i.addPot) : ''}${i.soul ? `<section><h4>소울</h4>${esc(i.soul)}</section>` : ''}`;
 
-const date = $('#date');
 const SPECS = ['전투력', 'STR', 'DEX', 'INT', 'LUK', 'HP', '공격력', '마력', '데미지', '보스 몬스터 데미지', '방어율 무시', '최종 데미지', '크리티컬 확률', '크리티컬 데미지'];
 function sheet(p) {
   const gear = p.preset ? p.presets[p.preset - 1] : p.now;
-  const old = !p.preset && date.value && p.past[date.value].length ? p.past[date.value] : null;
-  const changed = (i) => old && key(old.find((o) => o.slot === i.slot)) !== key(i);
   const picked = gear.find((i) => i.slot === p.picked) ?? weaponOf(gear) ?? gear[0];
-  const before = picked && changed(picked) && old.find((o) => o.slot === picked.slot);
   return `<div class="sheet">
 <ul class="specs">${SPECS.filter((n) => p.stat[n]).map((n) => `<li><span>${n}</span><b>${p.stat[n].toLocaleString('ko-KR')}${/데미지|무시|확률/.test(n) ? '%' : ''}</b></li>`).join('')}</ul>
-<div><div class="window"><div class="avatar"><img src="${esc(p.image)}" alt="${esc(p.name)}"></div>${gear.map((i) => `<button class="slot ${GRADES[i.grade] ?? 'none'}${changed(i) ? ' changed' : ''}" data-slot="${esc(i.slot)}" aria-label="${esc(`${i.slot} ${i.name}`)}" aria-pressed="${i === picked}"${SLOTS[i.slot] ? ` style="grid-area:${SLOTS[i.slot].join('/')}"` : ''}><img src="${esc(i.icon)}" alt=""></button>`).join('')}</div>
+<div><div class="window"><div class="avatar"><img src="${esc(p.image)}" alt="${esc(p.name)}"></div>${gear.map((i) => `<button class="slot ${GRADES[i.grade] ?? 'none'}" data-slot="${esc(i.slot)}" aria-label="${esc(`${i.slot} ${i.name}`)}" aria-pressed="${i === picked}"${SLOTS[i.slot] ? ` style="grid-area:${SLOTS[i.slot].join('/')}"` : ''}><img src="${esc(i.icon)}" alt=""></button>`).join('')}</div>
 <div class="presets">${['현재 착용', 1, 2, 3].map((n, k) => `<button data-preset="${k}" aria-pressed="${k === (p.preset ?? 0)}">${k ? `프리셋 ${n}` : n}</button>`).join('')}</div></div>
-<div class="detail">${picked ? detail(picked) : '장비 없음'}${before ? `<hr><b>${label(date.value)}</b>${detail(before)}` : ''}</div></div>`;
-}
-
-function comparison(p) {
-  if (!date.value) return '';
-  const gear = p.past[date.value];
-  const old = weaponOf(gear);
-  if (!gear.length) return `<p class="same">${label(date.value)} 기록 없음</p>`;
-  if (key(old) === key(p.weapon)) return `<p class="same">${label(date.value)}과 무기 같음</p>`;
-  const diff = Math.round(p.total) - Math.round(scoreOf(p, old));
-  return `<div class="row old"><div class="rank">${label(date.value)}</div><div>${old ? title(old) + addText(p, old) : '미장착'}</div>${weaponCells(p, old)}
-<div class="score"><strong>${num(scoreOf(p, old))}</strong>${old ? flame(p, old) : ''}<p class="flame">옵션만 보면 지금이 ${diff >= 0 ? '+' : ''}${num(diff)}</p></div></div>`;
+<div class="detail">${picked ? detail(picked) : '장비 없음'}</div></div>`;
 }
 
 function render() {
@@ -195,7 +100,7 @@ function render() {
 ${weaponCells(p, p.weapon)}
 <div class="score"><small>무기 환산</small> <strong>${num(p.total)}</strong><div class="bar"><div style="width:${p.total / best * 100}%"></div></div>
 ${p.weapon ? flame(p, p.weapon) : ''}<button class="open" aria-expanded="${!!p.open}">전체 장비 ${p.open ? '닫기' : '보기'}</button></div>
-</div>${comparison(p)}${p.open ? sheet(p) : ''}</li>`;
+</div>${p.open ? sheet(p) : ''}</li>`;
   }).join('');
 }
 
@@ -220,30 +125,8 @@ $('#ranking').onclick = (e) => {
 };
 $('#ranking').onmouseover = $('#ranking').onfocusin = (e) => { const s = e.target.closest('.slot'); if (s) pick(s); };
 
-$('#about').textContent = `${new Date(updated).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' })} 기준, 현재 착용 무기. 무기 환산은 잠재·에디셔널·추옵이 올려 주는 화력을 주스탯으로 바꾼 값이며, 모두의 평균 스펙과 방어율 300% 보스를 기준으로 계산합니다.`;
-const perGain = '(주스탯 + 부스탯 ÷ 4)';
-const f1 = (n) => n.toFixed(1);
-const sample = people[0];
-$('#formula').innerHTML = `<h2>환산 측정 공식</h2>
-<p>화력 = (4 × 주스탯 + 부스탯) × 공격력 × (1 + 데미지% + 보공%) × (1 − 보스 방어율 × (1 − 방무))</p>
-<p>옵션 한 줄이 이 화력을 몇 % 올리는지 구한 뒤, 같은 화력을 내는 데 필요한 주스탯으로 바꿉니다. 무기 환산은 잠재·에디셔널·추옵의 환산값을 모두 더한 값입니다.</p>
-<div class="scroll"><table><tr><th>옵션</th><th>계산식</th><th>예시</th></tr>${[
-  ['보공·데미지 x%', `x ÷ (100 + ${f1(spec.damage)}) × ${perGain}`, `10% = ${num(convert(sample, '데미지', 10))}`],
-  ['공격력 x% (마법 직업은 마력)', `x ÷ (100 + ${f1(spec.powerRate)}) × ${perGain}`, `10% = ${num(convert(sample, sample.power, 10))}`],
-  ['방무 x%', `방무 적용 후 화력이 늘어난 비율 × ${perGain}`, `30% = ${num(convert(sample, '몬스터 방어율 무시', 30))}`],
-  ['주스탯·올스탯 x%', `x% × 주스탯 ÷ (1 + ${f1(spec.mainRate)}%)`, `10% = ${num(convert(sample, '올스탯', 10))}`],
-  ['추옵 주스탯 x', `x × (1 + ${f1(spec.mainRate)}%)`, `50 = ${num(flatMain(50))}`],
-  ['추옵 공격력·마력 x', `x × (1 + ${f1(spec.powerRate)}%) ÷ 총 공격력(마력) × ${perGain}`, `100 = ${num(byGain(100 * (1 + spec.powerRate / 100) / powerTotal(sample)))}`],
-].map((cells) => `<tr>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>
-<p>기준값은 ${people.length}명의 평균입니다. 주스탯 ${num(spec.main)}, 부스탯 ${num(spec.sub)}, 데미지+보공 ${f1(spec.damage)}%, 방무 ${f1(spec.ignore)}%이고, 보스 방어율은 ${BOSS_DEFENSE * 100}%입니다. 부스탯·크리티컬·HP 옵션은 0으로 봅니다.</p>
-<h2>추옵 등급</h2>
-<p>"1추 +9%급"에서 1추는 공격력(마력) 추옵의 단계이고, +9%급은 나머지 추옵을 보공 %로 바꾼 값입니다. 보공과 데미지는 1:1로 더하고, 올스탯과 주스탯은 위 표로 환산한 뒤 보공 1%의 환산값(${num(convert(sample, '데미지', 1))})으로 나눕니다.</p>
-<p>공격력 추옵 = 무기 기본 공격력 × (착용 레벨 ÷ 40의 몫 + 1) × 단계 × 1.1^(단계 − 3) ÷ 100 (올림). 1추는 7단계, 2추는 6단계, 3추는 5단계, 4추는 4단계, 5추는 3단계입니다.</p>`;
-date.insertAdjacentHTML('beforeend', dates.map((d) => {
-  const n = people.filter((p) => p.past[d].length && key(weaponOf(p.past[d])) !== key(p.weapon)).length;
-  return `<option value="${d}">${label(d)}과 비교 (${n ? `무기 ${n}명 다름` : '무기 변화 없음'})</option>`;
-}).join(''));
-date.onchange = render;
+$('#about').textContent = `${new Date(updated).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' })} 기준, 현재 착용 무기. 무기 환산은 잠재·에디셔널·추옵을 고정 점수로 바꿔 더한 값입니다.`;
+$('#formula').innerHTML = FORMULA;
 render();
 </script>
 </html>
