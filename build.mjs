@@ -1,4 +1,4 @@
-// 캐릭터별 스탯, 현재 장비, 프리셋을 조회해 dist/data.json을 만든다. 화면은 index.html이 그린다.
+// 캐릭터별 스탯, 현재 장비, 장비·하이퍼스탯·어빌리티 프리셋을 조회해 dist/data.json을 만든다. 화면은 index.html이 그린다.
 import { copyFile, readFile, mkdir, writeFile } from 'node:fs/promises';
 
 const NAMES = ['넌대체왜', '든늑', '머하냐진짜아', '곱슬죠아', '저거나잖아', '기린흑전사', '차춤죽', '쉐꽹'];
@@ -34,6 +34,8 @@ for (const name of NAMES) {
   const basic = await api('character/basic', { ocid });
   const { final_stat } = await api('character/stat', { ocid });
   const gear = await api('character/item-equipment', { ocid });
+  const hyper = await api('character/hyper-stat', { ocid });
+  const ability = await api('character/ability', { ocid });
   people.push({
     name,
     job: basic.character_class,
@@ -45,6 +47,8 @@ for (const name of NAMES) {
     now: trim(gear.item_equipment),
     presetNo: gear.preset_no,
     presets: [1, 2, 3].map((n) => trim(gear[`item_equipment_preset_${n}`])),
+    hyper: { no: +hyper.use_preset_no, presets: [1, 2, 3].map((n) => (hyper[`hyper_stat_preset_${n}`] ?? []).map((h) => h.stat_increase).filter(Boolean)) },
+    ability: { no: ability.preset_no, presets: [1, 2, 3].map((n) => (ability[`ability_preset_${n}`]?.ability_info ?? []).map((a) => a.ability_value)) },
   });
 }
 

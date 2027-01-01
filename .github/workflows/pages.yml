@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 * * * *' # 매시 17분
+    - cron: '17 */2 * * *' # 2시간마다 (개발 단계 키 한도: 하루 1,000회, 한 번에 48회)
   workflow_dispatch:
 permissions:
   contents: read
