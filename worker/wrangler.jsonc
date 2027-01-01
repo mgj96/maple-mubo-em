@@ -1,0 +1,13 @@
+{
+  "name": "maple-mubo-lookup",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // 같은 닉네임은 10분 동안 저장해 둔 결과를 준다
+  "cache": { "enabled": true },
+  // 이 주소의 페이지에서 온 요청만 받는다
+  "vars": { "ALLOWED_ORIGIN": "https://mgj96.github.io" },
+  // 한 사람(IP)이 1분에 60명까지
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }],
+  "observability": { "enabled": true }
+}

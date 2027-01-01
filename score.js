@@ -8,10 +8,6 @@ export let people = [...everyone]; // 명단에서 고른 사람들, 순위순
 export const choose = (test) => { people = everyone.filter(test); };
 export const weaponOf = (gear) => gear.find((i) => i.slot === '무기');
 export const percent = (line) => { const m = line.match(/^(.+?)\s*:?\s*\+(\d+)%$/); return m ? [m[1].replace('공격 시 ', ''), +m[2]] : []; };
-for (const p of people) {
-  p.main = ['STR', 'DEX', 'INT', 'LUK'].reduce((a, b) => (p.stat[b] > p.stat[a] ? b : a));
-  p.power = p.main === 'INT' ? '마력' : '공격력';
-}
 
 // 환산 가중치: 옵션 1%(또는 1)당 주스탯. 사람이 늘거나 스펙이 바뀌어도 변하지 않는 고정값이다.
 // 2027-01-01 기준 캐릭터 8명의 평균 스펙(주스탯 43,439, 데미지+보공 446.8%, 방무 96.6%)에서 구해 반올림했다.
@@ -135,7 +131,9 @@ export const flamePercent = (p, i) => +(i.add?.boss_damage ?? 0) + +(i.add?.dama
   + (+(i.add?.[p.main.toLowerCase()] ?? 0) * WEIGHT.flatStat + +(i.add?.all_stat ?? 0) * WEIGHT.stat) / WEIGHT.damage;
 export const flameText = (p, i) => `${flameTier(p, i)} +${Math.round(flamePercent(p, i))}%급`;
 
-for (const p of everyone) {
+export function measure(p) {
+  p.main = ['STR', 'DEX', 'INT', 'LUK'].reduce((a, b) => (p.stat[b] > p.stat[a] ? b : a));
+  p.power = p.main === 'INT' ? '마력' : '공격력';
   const hypers = p.hyper.presets.map(textEffect), abilities = p.ability.presets.map(textEffect);
   p.nowExtra = [hypers[p.hyper.no - 1], abilities[p.ability.no - 1]];
   // 장비 프리셋마다 하이퍼스탯·어빌리티 프리셋을 모두 대입해 가장 높은 조합을 쓴다.
@@ -148,7 +146,9 @@ for (const p of everyone) {
   p.gear = p.presets[p.bestPreset - 1];
   p.weapon = weaponOf(p.gear) ?? { name: '무기 미장착', icon: '', star: 0, base: {}, pot: [], addPot: [] };
   p.liberated = /^(제네시스|데스티니) /.test(p.weapon.name);
+  return p;
 }
+everyone.forEach(measure);
 
 // 비교 방식: 무기 기준이면 해방무기만 순위에 넣고, 전체 장비 기준이면 모두 넣는다.
 export let byGear, best;

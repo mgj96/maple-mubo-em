@@ -2,13 +2,13 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>무기 추적 개인용 버전</title>
+<title>너의 운빨은</title>
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="description" content="메이플스토리 캐릭터들의 해방무기와 전체 장비를 환산 점수로 비교합니다.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mgj96.github.io/maple-mubo-em/">
-<meta property="og:title" content="무기 추적 개인용 버전">
+<meta property="og:title" content="너의 운빨은">
 <meta property="og:description" content="메이플스토리 캐릭터들의 해방무기와 전체 장비를 환산 점수로 비교합니다.">
 <meta property="og:image" content="https://mgj96.github.io/maple-mubo-em/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -55,7 +55,9 @@ h2, h3, h4 { font-weight: inherit; font-size: inherit; }
 .roster ul { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-height: min(50vh, 420px); overflow-y: auto; }
 .roster label { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px; border-radius: max(0px, var(--r) - 4px); box-shadow: inset 0 0 0 1px #8886; white-space: nowrap; overflow: hidden; cursor: pointer; }
 .roster label::before { content: ""; width: 14px; height: 14px; flex: none; border: 2px solid; border-radius: 4px; } .roster label:has(:checked)::before { background: linear-gradient(currentColor, currentColor) center / 8px 8px no-repeat; }
-.roster label:has(:checked) { background: var(--on); color: var(--on-fg); } .roster label:has(:focus-visible) { outline: 3px solid #4af; } .roster input { position: absolute; opacity: 0; }
+.roster label:has(:checked) { background: var(--on); color: var(--on-fg); } .roster label:has(:focus-visible) { outline: 3px solid #4af; } .roster [type=checkbox] { position: absolute; opacity: 0; }
+.roster .add { grid-template-columns: 2fr 1fr; margin: 0 0 4px; } .roster .add input { min-width: 0; height: 44px; padding: 0 12px; border: 0; border-radius: max(0px, var(--r) - 4px); box-shadow: inset 0 0 0 1px #8886; background: #8882; color: inherit; font: inherit; } .roster .add input::placeholder { color: inherit; opacity: .6; }
+.roster p { min-height: 20px; margin: 10px 0 8px; font-size: 13px; }
 .roster div { display: grid; grid-template-columns: 1fr 2fr; gap: 6px; margin-top: 10px; } .roster div button { height: 44px; border-radius: max(0px, var(--r) - 4px); box-shadow: inset 0 0 0 1px #8886; } .roster [type=submit] { background: var(--on); color: var(--on-fg); } .roster button:disabled { opacity: .4; cursor: default; }
 .roster a { display: block; margin-top: 10px; color: inherit; font-size: 13px; text-align: center; opacity: .8; }
 .theme > button { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
@@ -238,7 +240,10 @@ setTimeout(failed, 15000);
 <div class="party" aria-hidden="true" hidden><canvas></canvas><div></div></div>
 <div id="more"></div>
 <script type="module" onerror="failed()">
-import { esc, sum, num, GRADES, updated, everyone, people, choose, weaponOf, lineScore, addLines, gearPart, setCounts, flameText, byGear, compare, best, place, FORMULA } from './score.js';
+import { esc, sum, num, GRADES, updated, everyone, people, choose, measure, weaponOf, lineScore, addLines, gearPart, setCounts, flameText, byGear, compare, best, place, FORMULA } from './score.js';
+import { toPerson } from './person.js';
+
+const LOOKUP = ''; // 닉네임을 조회해 주는 Cloudflare Worker 주소 (worker 폴더). 비우면 닉네임 입력 칸이 나오지 않는다.
 
 const $ = (q) => document.querySelector(q);
 const rank = (p) => (p.ranked ? place(p) : '미해방');
@@ -412,31 +417,72 @@ function show() {
 // 명단: 미리 받아 둔 사람들 중에서 골라 조회한다. 새로 추가된 사람이 숨지 않도록 뺀 사람을 기억한다.
 const roster = $('.roster'), who = $('.who');
 let skip = JSON.parse(localStorage.skip ?? '[]');
-const checks = () => [...roster.querySelectorAll('input')];
-const openRoster = (open) => { roster.hidden = !open; who.setAttribute('aria-expanded', open); if (open) { checks().forEach((c) => { c.checked = !skip.includes(c.value); }); countRoster(); } };
+// 명단에 없는 닉네임은 Worker로 조회해 이 브라우저의 명단에 더한다.
+const base = everyone.length;
+let extra = LOOKUP ? JSON.parse(localStorage.extra ?? '[]').filter((name) => !everyone.some((p) => p.name === name)) : [];
+const note = (text) => { const p = roster.querySelector('p'); if (p) p.textContent = text; };
+async function lookup(name) {
+  const res = await fetch(`${LOOKUP}?name=${encodeURIComponent(name)}`).catch(() => null);
+  if (!res?.ok) throw new Error({ 400: '닉네임은 한글, 영문, 숫자 2~12자입니다.', 404: '그런 캐릭터가 없습니다.', 429: '조회가 많습니다. 1분 뒤 다시 해 주세요.' }[res?.status] ?? '지금은 조회할 수 없습니다.');
+  const raw = await res.json();
+  let person;
+  try { person = measure(toPerson(name, raw)); } catch { /* 아래에서 알린다 */ }
+  if (!Number.isFinite(person?.results[0].score)) throw new Error('장비 정보가 없는 캐릭터입니다.');
+  if (!everyone.some((p) => p.name === name)) everyone.push(person);
+}
+const checks = () => [...roster.querySelectorAll('[type=checkbox]')];
+const openRoster = (open) => { roster.hidden = !open; who.setAttribute('aria-expanded', open); if (open) { note(''); listRoster((name) => !skip.includes(name)); } };
 const countRoster = () => {
   const n = checks().filter((c) => c.checked).length, go = roster.querySelector('[type=submit]');
-  go.textContent = `${n}명 조회하기`; go.disabled = !n;
-  roster.querySelector('[type=button]').textContent = n === everyone.length ? '모두 해제' : '모두 선택';
+  go.textContent = n > 30 ? '30명까지만' : `${n}명 조회하기`; go.disabled = !n || n > 30;
+  roster.querySelector('.all').textContent = n === checks().length ? '모두 해제' : '모두 선택';
 };
 const applyRoster = () => {
   if (everyone.every((p) => skip.includes(p.name))) skip = []; // 고른 사람이 명단에서 모두 빠졌으면 전체를 보여 준다
   choose((p) => !skip.includes(p.name));
   who.textContent = `명단 ${people.length}/${everyone.length}`;
 };
-roster.innerHTML = `<ul>${everyone.map((p) => `<li><label><input type="checkbox" value="${esc(p.name)}">${esc(p.name)}</label></li>`).join('')}</ul>
-<div><button type="button"></button><button type="submit"></button></div>
-<a href="https://github.com/${location.hostname.split('.')[0]}/${location.pathname.split('/')[1]}/edit/main/build.mjs" target="_blank" rel="noopener">명단에 닉네임 추가하기 (관리자, 최대 30명)</a>`;
+const listRoster = (on) => {
+  roster.querySelector('ul').innerHTML = everyone.map(({ name }) => `<li><label><input type="checkbox" value="${esc(name)}"${on(name) ? ' checked' : ''}>${esc(name)}</label></li>`).join('');
+  countRoster();
+};
+roster.innerHTML = `${LOOKUP ? '<div class="add"><input aria-label="추가할 닉네임" placeholder="닉네임 입력" maxlength="12"><button type="button">추가</button></div><p role="status"></p>' : ''}<ul></ul>
+<div><button type="button" class="all"></button><button type="submit"></button></div>
+<a href="https://github.com/${location.hostname.split('.')[0]}/${location.pathname.split('/')[1]}/edit/main/build.mjs" target="_blank" rel="noopener">기본 명단 고치기 (관리자, 최대 30명)</a>`;
 roster.onchange = countRoster;
-roster.querySelector('[type=button]').onclick = () => { const all = checks().every((c) => c.checked); checks().forEach((c) => { c.checked = !all; }); countRoster(); };
+roster.querySelector('.all').onclick = () => { const all = checks().every((c) => c.checked); checks().forEach((c) => { c.checked = !all; }); countRoster(); };
 roster.onsubmit = (e) => {
   e.preventDefault();
   skip = checks().filter((c) => !c.checked).map((c) => c.value);
   localStorage.skip = JSON.stringify(skip);
+  // 직접 추가한 사람은 체크를 풀고 조회하면 명단에서 빠진다. 이번에 못 불러온 사람은 다음 방문 때 다시 시도한다.
+  extra = extra.filter((name) => !skip.includes(name));
+  for (let i = everyone.length; i-- > base;) if (skip.includes(everyone[i].name)) everyone.splice(i, 1);
+  localStorage.extra = JSON.stringify(extra);
   applyRoster(); openRoster(false); show();
 };
 addEventListener('click', (e) => { if (who.contains(e.target)) openRoster(roster.hidden); else if (!roster.contains(e.target)) openRoster(false); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !roster.hidden) { openRoster(false); who.focus(); } });
+if (LOOKUP) {
+  const input = roster.querySelector('.add input'), add = roster.querySelector('.add button');
+  add.onclick = async () => {
+    const name = input.value.trim().normalize('NFC');
+    if (!name) return input.focus();
+    add.disabled = true; note(`${name} 조회 중`);
+    try {
+      if (!everyone.some((p) => p.name === name)) await lookup(name);
+      if (!extra.includes(name) && everyone.findIndex((p) => p.name === name) >= base) extra.push(name);
+      const on = checks().filter((c) => c.checked).map((c) => c.value);
+      listRoster((n) => n === name || on.includes(n));
+      checks().find((c) => c.value === name).scrollIntoView({ block: 'nearest' });
+      input.value = ''; note(`${name} 추가함. 아래 조회하기를 눌러 주세요.`);
+    } catch (e) { note(e.message); }
+    add.disabled = false; input.focus();
+  };
+  input.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); add.click(); } };
+  // 전에 추가한 사람을 불러온다. Worker가 느리거나 멈춰도 기본 명단은 5초 안에 보여 준다.
+  await Promise.race([Promise.allSettled(extra.map(lookup)), new Promise((done) => setTimeout(done, 5000))]);
+}
 applyRoster();
 $('.mode').onclick = (e) => { const b = e.target.closest('button'); if (b) { mode = !!b.dataset.gear; show(); } };
 // 글꼴과 그림이 다 올 때까지 로딩 화면을 덮어 둔다. 일부가 안 와도 5초 뒤에는 연다.

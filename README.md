@@ -1,4 +1,4 @@
-# 무기 추적 개인용 버전
+# 너의 운빨은
 
 메이플스토리 캐릭터 여러 명의 해방무기와 전체 장비를 주스탯 환산 점수로 비교하는 페이지입니다. 서버 없이 GitHub만으로 돌아갑니다.
 
@@ -41,6 +41,23 @@ flowchart TD
 3. **Commit changes**를 누르면 1~2분 뒤 페이지에 반영됩니다.
 
 여기에 적은 사람이 페이지의 **명단** 버튼에 나옵니다. 보는 사람은 그중에서 골라 **조회하기**를 누르면 고른 사람끼리만 순위를 봅니다.
+
+## 명단에 없는 닉네임도 바로 조회하기 (선택)
+
+페이지의 명단에서 아무 닉네임이나 넣어 조회하려면 [Cloudflare Worker](worker/src/index.js)가 필요합니다. 키는 Worker에만 있고 페이지에는 나오지 않습니다. 없어도 나머지 기능은 그대로입니다.
+
+```mermaid
+flowchart LR
+    A["페이지<br/>닉네임 입력"] -->|닉네임만| B["Cloudflare Worker<br/>비밀값 NEXON_API_KEY"]
+    B -->|키를 붙여 조회| C["넥슨 Open API"]
+    B -->|장비와 스탯만| A
+```
+
+1. [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/mgj96/maple-mubo-em/tree/main/worker)를 누르고 Cloudflare와 GitHub에 로그인합니다.
+2. `NEXON_API_KEY` 칸에 넥슨 키를 넣고, `ALLOWED_ORIGIN`에는 내 페이지 주소를 `https://깃허브아이디.github.io`까지만 넣은 뒤 배포합니다.
+3. 나온 `https://...workers.dev` 주소를 [`index.html`](index.html)의 `LOOKUP`에 넣습니다.
+
+허용한 페이지의 요청만 받고, 같은 닉네임은 10분 동안 저장해 둔 결과를 주며, 한 사람이 1분에 60명까지만 조회할 수 있습니다.
 
 ## 내 이미지로 바꾸기
 
@@ -105,6 +122,8 @@ flowchart TD
 | `build.mjs` | 넥슨 API에서 데이터를 받아 `dist` 폴더에 페이지를 만듭니다. |
 | `score.js` | 환산 점수를 계산하고 가장 센 프리셋을 고릅니다. |
 | `index.html` | 화면과 10개 테마입니다. |
+| `person.js` | 넥슨 응답을 화면에서 쓰는 모양으로 줄입니다. |
+| `worker/` | 닉네임을 바로 조회해 주는 Cloudflare Worker입니다. |
 | `icon.png`, `og.png` | 탭 아이콘과 공유 미리보기 그림입니다. |
 | `.github/workflows/pages.yml` | 자동 갱신과 배포 설정입니다. |
 
