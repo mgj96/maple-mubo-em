@@ -1,5 +1,5 @@
 // 캐릭터별 스탯, 현재 장비, 프리셋을 조회해 dist/data.json을 만든다. 화면은 index.html이 그린다.
-import { copyFile, mkdir, writeFile } from 'node:fs/promises';
+import { copyFile, readFile, mkdir, writeFile } from 'node:fs/promises';
 
 const NAMES = ['넌대체왜', '든늑', '머하냐진짜아', '곱슬죠아', '저거나잖아', '기린흑전사', '차춤죽', '쉐꽹'];
 
@@ -50,5 +50,7 @@ for (const name of NAMES) {
 
 await mkdir('dist', { recursive: true });
 await writeFile('dist/data.json', JSON.stringify({ updated: new Date().toISOString(), people }));
-for (const file of ['index.html', 'score.js']) await copyFile(file, `dist/${file}`);
+await copyFile('score.js', 'dist/score.js');
+// 브라우저가 예전 score.js를 캐시에서 꺼내 새 화면과 섞이지 않게 주소에 시각을 붙인다.
+await writeFile('dist/index.html', (await readFile('index.html', 'utf8')).replace('./score.js', `./score.js?v=${Date.now()}`));
 console.log(`dist/data.json 생성 완료: ${people.map((p) => `${p.name}(${p.world} ${p.guild})`).join(', ')}`);
