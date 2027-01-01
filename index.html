@@ -172,7 +172,7 @@ function comparison(p) {
   if (key(old) === key(p.weapon)) return `<p class="same">${label(date.value)}과 무기 같음</p>`;
   const diff = Math.round(p.total) - Math.round(scoreOf(p, old));
   return `<div class="row old"><div class="rank">${label(date.value)}</div><div>${old ? title(old) + addText(p, old) : '미장착'}</div>${weaponCells(p, old)}
-<div class="score"><strong>${num(scoreOf(p, old))}</strong><p class="boss">지금이 ${diff >= 0 ? '+' : ''}${num(diff)}</p></div></div>`;
+<div class="score"><strong>${num(scoreOf(p, old))}</strong><p class="boss">옵션만 보면 지금이 ${diff >= 0 ? '+' : ''}${num(diff)}</p></div></div>`;
 }
 
 function render() {
