@@ -29,7 +29,7 @@ li i { float: right; font-style: normal; font-variant-numeric: tabular-nums; col
 .miss { color: #8690a0; }
 .score { text-align: right; } .score strong { font-size: 24px; font-variant-numeric: tabular-nums; }
 .bar { height: 4px; background: #2e3541; border-radius: 2px; margin: 4px 0; } .bar div { height: 100%; background: #e8ebf0; border-radius: 2px; margin-left: auto; }
-.boss { font-size: 13px; color: #a3abb8; } .boss.top { color: var(--unique); font-weight: 700; }
+.flame { font-size: 13px; color: #a3abb8; } .flame.top { color: var(--unique); font-weight: 700; }
 .open { margin-top: 6px; padding: 2px 10px; font-size: 13px; }
 .old { border-top: 2px solid var(--unique); } .old .rank { font-size: 13px; color: var(--unique); }
 .same { padding: 0 16px 10px 88px; font-size: 13px; color: #a3abb8; }
@@ -121,24 +121,36 @@ const addLines = (p, i) => [[p.main, i.add?.[p.main.toLowerCase()], '', flatMain
   .filter(([, v]) => +v).map(([n, v, unit, f]) => [`${n} +${v}${unit}`, f(+v)]);
 const addScore = (p, i) => sum(addLines(p, i), (l) => l[1]);
 const scoreOf = (p, i) => (i ? sum([...i.pot, ...i.addPot], (l) => lineScore(p, l)) + addScore(p, i) : 0);
-// 보공과 데미지는 1:1로 더한다.
-const bossOf = (i) => (i ? sumPercent([i], ['보스 몬스터 데미지', '데미지']) + +(i.add?.boss_damage ?? 0) + +(i.add?.damage ?? 0) : 0);
+
+// 보스 장비 무기의 공격력(마력) 추옵: 1추가 7단계, 5추가 3단계
+function flameTier(p, i) {
+  const [base, value] = p.power === '마력' ? [i.base.magic, +i.add?.magic_power] : [i.base.attack, +i.add?.attack_power];
+  const grade = [1, 2, 3, 4, 5].find((g) => {
+    const step = 8 - g;
+    return value === Math.ceil(base * (Math.floor(i.base.level / 40) + 1) * step * 1.1 ** (step - 3) / 100);
+  });
+  return grade ? `${grade}추` : value ? '추옵 단계 모름' : '공격력 추옵 없음';
+}
+// 공격력을 뺀 나머지 추옵을 보공 %로 바꾼 값. 보공과 데미지는 1:1이다.
+const flamePercent = (p, i) => +(i.add?.boss_damage ?? 0) + +(i.add?.damage ?? 0)
+  + (flatMain(+(i.add?.[p.main.toLowerCase()] ?? 0)) + convert(p, '올스탯', +(i.add?.all_stat ?? 0))) / convert(p, '데미지', 1);
+const flameText = (p, i) => `${flameTier(p, i)} +${Math.round(flamePercent(p, i))}%급`;
 
 for (const p of people) {
   p.weapon = weaponOf(p.now);
   p.liberated = /^(제네시스|데스티니) /.test(p.weapon?.name ?? '');
   p.total = scoreOf(p, p.weapon);
-  p.boss = bossOf(p.weapon);
 }
 people.sort((a, b) => b.liberated - a.liberated || b.total - a.total);
 const best = Math.max(1, ...people.map((p) => p.total));
-const place = (p, by) => 1 + people.filter((o) => o.liberated && Math.round(o[by]) > Math.round(p[by])).length;
+const place = (p) => 1 + people.filter((o) => o.liberated && Math.round(o.total) > Math.round(p.total)).length;
 
 const potential = (title, grade, lines, p) => `<section class="${GRADES[grade] ?? 'none'}"><h4>${title} <b>${esc(grade ?? '없음')}</b></h4><ul>${lines.map((l) => {
   const s = p && lineScore(p, l);
   return `<li${p && !s ? ' class="miss"' : ''}>${esc(l)}${s ? `<i>${num(s)}</i>` : ''}</li>`;
 }).join('')}</ul></section>`;
 const title = (i) => `<p class="name"><img src="${esc(i.icon)}" alt=""><span>${esc(i.name)}${i.star ? ` <small>★${i.star}</small>` : ''}</span></p>`;
+const flame = (p, i) => `<p class="flame${flameTier(p, i) === '1추' ? ' top' : ''}">${flameText(p, i)}</p>`;
 const weaponCells = (p, i) => (i ? potential('잠재', i.grade, i.pot, p) + potential('에디셔널', i.addGrade, i.addPot, p) : '<section></section><section></section>');
 const addText = (p, i) => (i ? `<small>추옵 ${addLines(p, i).map((l) => l[0]).join(', ') || '없음'} (${num(addScore(p, i))})</small>` : '');
 const key = (i) => i && JSON.stringify([i.name, i.star, i.add, i.grade, i.pot, i.addGrade, i.addPot]);
@@ -171,19 +183,18 @@ function comparison(p) {
   if (key(old) === key(p.weapon)) return `<p class="same">${label(date.value)}과 무기 같음</p>`;
   const diff = Math.round(p.total) - Math.round(scoreOf(p, old));
   return `<div class="row old"><div class="rank">${label(date.value)}</div><div>${old ? title(old) + addText(p, old) : '미장착'}</div>${weaponCells(p, old)}
-<div class="score"><strong>${num(scoreOf(p, old))}</strong><p class="boss">옵션만 보면 지금이 ${diff >= 0 ? '+' : ''}${num(diff)}</p></div></div>`;
+<div class="score"><strong>${num(scoreOf(p, old))}</strong>${old ? flame(p, old) : ''}<p class="flame">옵션만 보면 지금이 ${diff >= 0 ? '+' : ''}${num(diff)}</p></div></div>`;
 }
 
 function render() {
   $('#ranking').innerHTML = people.map((p, n) => {
-    const rank = p.liberated && place(p, 'total');
-    const boss = p.liberated && place(p, 'boss');
+    const rank = p.liberated && place(p);
     return `<li class="person${p.liberated ? '' : ' not-yet'}${rank === 1 ? ' first' : ''}" data-n="${n}"><div class="row">
 <div class="rank">${rank || '미해방'}</div>
 <div><h2>${esc(p.name)}<small>${esc(p.job)} Lv.${p.level}</small></h2>${p.weapon ? title(p.weapon) + addText(p, p.weapon) : '무기 미장착'}</div>
 ${weaponCells(p, p.weapon)}
 <div class="score"><small>무기 환산</small> <strong>${num(p.total)}</strong><div class="bar"><div style="width:${p.total / best * 100}%"></div></div>
-<p class="boss${boss === 1 ? ' top' : ''}">보공 ${boss ? `${boss}등 ` : ''}+${p.boss}%급</p><button class="open" aria-expanded="${!!p.open}">전체 장비 ${p.open ? '닫기' : '보기'}</button></div>
+${p.weapon ? flame(p, p.weapon) : ''}<button class="open" aria-expanded="${!!p.open}">전체 장비 ${p.open ? '닫기' : '보기'}</button></div>
 </div>${comparison(p)}${p.open ? sheet(p) : ''}</li>`;
   }).join('');
 }
@@ -225,7 +236,9 @@ $('#formula').innerHTML = `<h2>환산 측정 공식</h2>
   ['추옵 공격력·마력 x', `x × (1 + ${f1(spec.powerRate)}%) ÷ 총 공격력(마력) × ${perGain}`, `100 = ${num(byGain(100 * (1 + spec.powerRate / 100) / powerTotal(sample)))}`],
 ].map((cells) => `<tr>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>
 <p>기준값은 ${people.length}명의 평균입니다. 주스탯 ${num(spec.main)}, 부스탯 ${num(spec.sub)}, 데미지+보공 ${f1(spec.damage)}%, 방무 ${f1(spec.ignore)}%이고, 보스 방어율은 ${BOSS_DEFENSE * 100}%입니다. 부스탯·크리티컬·HP 옵션은 0으로 봅니다.</p>
-<p>"보공 +x%급"은 환산과 별개로, 무기 잠재·에디셔널·추옵의 보공 %와 데미지 %를 1:1로 더한 값입니다. 보공 10%와 데미지 5%면 +15%급입니다.</p>`;
+<h2>추옵 등급</h2>
+<p>"1추 +9%급"에서 1추는 공격력(마력) 추옵의 단계이고, +9%급은 나머지 추옵을 보공 %로 바꾼 값입니다. 보공과 데미지는 1:1로 더하고, 올스탯과 주스탯은 위 표로 환산한 뒤 보공 1%의 환산값(${num(convert(sample, '데미지', 1))})으로 나눕니다.</p>
+<p>공격력 추옵 = 무기 기본 공격력 × (착용 레벨 ÷ 40의 몫 + 1) × 단계 × 1.1^(단계 − 3) ÷ 100 (올림). 1추는 7단계, 2추는 6단계, 3추는 5단계, 4추는 4단계, 5추는 3단계입니다.</p>`;
 date.insertAdjacentHTML('beforeend', dates.map((d) => {
   const n = people.filter((p) => p.past[d].length && key(weaponOf(p.past[d])) !== key(p.weapon)).length;
   return `<option value="${d}">${label(d)}과 비교 (${n ? `무기 ${n}명 다름` : '무기 변화 없음'})</option>`;

@@ -22,6 +22,7 @@ const trim = (equipment) => (equipment ?? []).map((i) => ({
   scroll: +i.scroll_upgrade || 0,
   total: i.item_total_option,
   add: i.item_add_option,
+  base: { level: i.item_base_option.base_equipment_level, attack: +i.item_base_option.attack_power, magic: +i.item_base_option.magic_power },
   soul: i.soul_option,
   grade: i.potential_option_grade,
   pot: [i.potential_option_1, i.potential_option_2, i.potential_option_3].filter(Boolean),
@@ -45,8 +46,9 @@ for (const name of NAMES) {
   const gear = await api('character/item-equipment', { ocid });
   const past = {};
   for (const date of dates) {
-    past[date] = deployed.find((p) => p.name === name)?.past[date]
-      ?? trim((await api('character/item-equipment', { ocid, date })).item_equipment);
+    const saved = deployed.find((p) => p.name === name)?.past[date];
+    past[date] = saved?.every((i) => i.base) ? saved
+      : trim((await api('character/item-equipment', { ocid, date })).item_equipment);
   }
   people.push({
     name,
