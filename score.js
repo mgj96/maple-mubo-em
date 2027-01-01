@@ -50,8 +50,8 @@ export const flamePercent = (p, i) => +(i.add?.boss_damage ?? 0) + +(i.add?.dama
 export const flameText = (p, i) => `${flameTier(p, i)} +${Math.round(flamePercent(p, i))}%급`;
 
 for (const p of people) {
-  p.weapon = weaponOf(p.now);
-  p.liberated = /^(제네시스|데스티니) /.test(p.weapon?.name ?? '');
+  p.weapon = weaponOf(p.now) ?? { name: '무기 미장착', icon: '', star: 0, base: {}, pot: [], addPot: [] };
+  p.liberated = /^(제네시스|데스티니) /.test(p.weapon.name);
   p.total = scoreOf(p, p.weapon);
 }
 people.sort((a, b) => b.liberated - a.liberated || b.total - a.total);

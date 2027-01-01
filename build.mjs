@@ -50,5 +50,5 @@ for (const name of NAMES) {
 
 await mkdir('dist', { recursive: true });
 await writeFile('dist/data.json', JSON.stringify({ updated: new Date().toISOString(), people }));
-for (const file of ['index.html', 'score.js', 'designs.html']) await copyFile(file, `dist/${file}`);
+for (const file of ['index.html', 'score.js']) await copyFile(file, `dist/${file}`);
 console.log(`dist/data.json 생성 완료: ${people.map((p) => `${p.name}(${p.world} ${p.guild})`).join(', ')}`);
