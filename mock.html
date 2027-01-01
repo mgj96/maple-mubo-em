@@ -192,7 +192,7 @@ function battle(ring, pair, G) {
     for (let k = 0; k < count; k++) {
       c.key = `${a}.${k}`; if (both) t.key = c.key;
       if (k === Math.max(1, count - 2)) {
-        for (const [who, x] of both ? [[1 - i, t], [i, c]] : [[1 - i, t]]) { hp(who, Math.max(0, after)); x.white = performance.now() + 110; S.sparks.push({ x: x.x, y: 140, until: performance.now() + 300 }); if (!both) { x.pose = 'hit'; x.x += c.dir * 10; } }
+        for (const [who, x] of both ? [[1 - i, t], [i, c]] : [[1 - i, t]]) { hp(who, Math.max(0, after)); x.white = performance.now() + 110; S.sparks.push({ x: x.x, y: 140, until: performance.now() + 300 }); if (!both) { x.pose = 'hit'; x.x += c.dir * (last ? 44 : 10); } }
         if (!S.fast) { const pop = document.createElement('div'); pop.className = 'pop ol'; pop.style.cssText = `left:${50 + t.x / wide() * 100}%;top:34%`; pop.innerHTML = `${esc(name)}<b>${num(score)}</b>`; ring.append(pop); setTimeout(() => pop.remove(), 800); if (!calm) { ring.classList.remove('shake'); ring.offsetWidth; ring.classList.add('shake'); } }
         await wait(last ? 480 : 150);
       } else await wait(95);
