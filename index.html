@@ -288,7 +288,8 @@ const opts = (p) => {
   return `<div class="opts">${group('잠재', w.grade, w.pot.map(f), 40, 3, ...luck(0, w.grade))}${group('에디셔널', w.addGrade, w.addPot.map(f), 40, 3, ...luck(1, w.addGrade))}${group('추옵', '', addLines(p, w), 40, 5, ...luck(2, flameText(p, w)))}</div>`;
 };
 const each = (f, list = people) => list.map(f).join('');
-const day = new Date(updated).toLocaleDateString('ko-KR');
+let asOf = updated; // 지금 보이는 기본 명단을 조회한 시각
+const day = () => new Date(asOf).toLocaleDateString('ko-KR');
 const NEON = ['#ffe94a', '#ff6bc1', '#4dff9d', '#27f5ff', '#ff9a4a', '#b78bff', '#ff6b6b', '#9aa3b8'];
 const PASTEL = ['#ffcf4a', '#ff9fbf', '#8fdcc0', '#9fc4ff', '#ffb38a', '#c9b0ff', '#b9e27c', '#cfcbe0'];
 
@@ -302,7 +303,7 @@ const DESIGNS = [
       c.onpointerleave = () => { c.style.setProperty('--x', 0); c.style.setProperty('--y', 0); };
     })],
   ['콘서트 시상대', () => { const [a, b, c, ...rest] = people; return `<div class="show"><i class="beam"></i><i class="beam b"></i><i class="beam c"></i><div class="pod">${each(([p, h]) => !p ? '<i></i>' : `<article class="st" style="--h:${h}px">${av(p)}<div class="blk"><div class="rk">${rank(p)}</div><h2 class="nm">${esc(p.name)}</h2><div class="sc">${totalText(p)}</div><div>${fl(p)}</div>${opts(p)}</div></article>`, [[b, 490], [a, 560], [c, 440]])}</div></div><div class="crowd">${each((p) => `<details><summary>${av(p)}<div>${rank(p)}${p.ranked ? '위' : ''}</div><h2 class="nm">${esc(p.name)}</h2><div class="sc">${totalText(p)}</div><div>${fl(p)}</div></summary>${opts(p)}</details>`, rest)}</div>`; }],
-  ['스트리트 포스터', () => `<div class="sheet"><div class="mast"><span>${day}</span></div>${each((p) => `<details class="${un(p)}"><summary><span class="rk">${rank(p)}</span><span class="nm">${esc(p.name)}</span>${av(p)}<span class="sc">${totalText(p)}<small>${fl(p)}</small></span></summary>${opts(p)}</details>`)}</div>`],
+  ['스트리트 포스터', () => `<div class="sheet"><div class="mast"><span>${day()}</span></div>${each((p) => `<details class="${un(p)}"><summary><span class="rk">${rank(p)}</span><span class="nm">${esc(p.name)}</span>${av(p)}<span class="sc">${totalText(p)}<small>${fl(p)}</small></span></summary>${opts(p)}</details>`)}</div>`],
   ['격투게임 캐릭터 선택', () => `<div class="vs"></div><div class="ros">${each((p, i) => `<button data-i="${i}">${av(p)}<small>${esc(p.name)}<b>${p.ranked ? `${place(p)}위` : OUT(p)} ${totalText(p)}</b>${luckList(p)}</small></button>`)}</div>`,
     () => {
       const pick = (i) => {
@@ -314,7 +315,7 @@ const DESIGNS = [
       document.querySelectorAll('.ros button').forEach((b) => b.onclick = () => pick(+b.dataset.i));
       pick(0);
     }],
-  ['해방 영수증', () => `<div class="line">${each((p, i) => `<article class="hang" style="--r:${[-2, 1.4, -.8, 2.2, 1, -1.8, .7, -1.2][i % 8]}deg"><div class="rc"><header>${av(p)}<h2>${esc(p.name)}</h2><p>${esc(p.job)} Lv.${p.level}</p><p>${esc(p.weapon.name)} ★${p.weapon.star}</p><p>${day}</p></header>${opts(p)}<div class="tot"><span>${byGear ? '전체 환산' : byLuck ? '운빨지수' : '무기 환산'}</span><b>${totalText(p)}</b></div><div class="code"></div></div><span class="stamp">${p.ranked ? `${place(p)}위${byGear || byLuck ? '' : ' 해방'}` : OUT(p)}</span></article>`)}</div>`],
+  ['해방 영수증', () => `<div class="line">${each((p, i) => `<article class="hang" style="--r:${[-2, 1.4, -.8, 2.2, 1, -1.8, .7, -1.2][i % 8]}deg"><div class="rc"><header>${av(p)}<h2>${esc(p.name)}</h2><p>${esc(p.job)} Lv.${p.level}</p><p>${esc(p.weapon.name)} ★${p.weapon.star}</p><p>${day()}</p></header>${opts(p)}<div class="tot"><span>${byGear ? '전체 환산' : byLuck ? '운빨지수' : '무기 환산'}</span><b>${totalText(p)}</b></div><div class="code"></div></div><span class="stamp">${p.ranked ? `${place(p)}위${byGear || byLuck ? '' : ' 해방'}` : OUT(p)}</span></article>`)}</div>`],
   ['클레이 레이스', () => `<div class="track">${each((p, i) => `<details style="--c:${PASTEL[i % 8]};--w:${p.total / best}"><summary><span class="rk${un(p)}">${rank(p)}</span><span class="nm">${esc(p.name)}<small>${fl(p)}</small></span><span class="lane"><span class="run"><b>${totalText(p)}</b>${av(p)}</span></span></summary>${opts(p)}</details>`)}</div>`],
   ['크롬 커버플로', () => `<div class="flow"><button class="ar l" aria-label="이전 캐릭터">←</button><button class="ar r" aria-label="다음 캐릭터">→</button>${each((p, i) => `<button class="disc" data-i="${i}" aria-label="${esc(p.name)}"><span><span class="rk${un(p)}">${rank(p)}</span>${av(p)}<span class="nm">${esc(p.name)}</span><span>${esc(p.job)}</span>${luckList(p)}</span></button>`)}</div><div class="now"></div>`,
     () => {
@@ -389,7 +390,7 @@ dialog { width: min(720px, calc(100vw - 24px)); height: min(720px, calc(100dvh -
 a { color: #7cc4ff; } dialog header { display: flex; justify-content: space-between; align-items: center; } dialog h3 { font-size: 20px; } dialog p { margin: 8px 0; } dialog b { color: #ffe27a; }
 dialog .names { max-height: 84px; overflow-y: auto; } .luck { border-top: 1px solid #2e3541; margin-top: 12px; padding-top: 10px; } .luck h4 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; font-size: 16px; font-weight: 700; color: #e8ebf0; } .luck p { margin: 4px 0; } .luck .mine { color: #ffe27a; }
 </style><dialog aria-label="운빨지수 기준"></dialog><details><summary></summary><div class="names"></div><div id="gear"></div></details><p class="refs" hidden>참조: 메이플스토리 홈페이지 공식 확률표 ${[['잠재능력', 'cube/black'], ['에디셔널 잠재능력', 'cube/addi'], ['추가옵션', 'game/gameAddOption']].map(([name, path]) => `<a href="https://maplestory.nexon.com/Guide/OtherProbability/${path}" target="_blank" rel="noopener">${name}</a>`).join(', ')}</p>${FORMULA}
-<footer>${new Date(updated).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' })} 기준, 가장 센 프리셋으로 비교. Data based on NEXON Open API</footer>`;
+<footer><time></time> 기준, 가장 센 프리셋으로 비교. Data based on NEXON Open API</footer>`;
 let shown;
 // 운빨지수 기준 창: 고른 사람의 전체, 잠재, 에디셔널, 추옵이 각각 무엇을 한 번 돌린 확률인지 보여 준다.
 const dialog = more.querySelector('dialog');
@@ -445,7 +446,10 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { o
 const current = () => (DESIGNS[location.hash.slice(1) - 1] ? +location.hash.slice(1) : MAIN);
 let mode = '', fighting = false;
 const fight = $('.fight');
+let fresh; // 새로 받았지만 아직 화면에 넣지 않은 기본 명단
 function show(first) {
+  if (fresh) { everyone.splice(0, base, ...fresh.list); asOf = fresh.at; fresh = null; applyRoster(); first &&= everyone.find((p) => p.name === first.name); }
+  more.querySelector('footer time').textContent = new Date(asOf).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' });
   compare(mode);
   const count = people.length; // 캐릭터 칸은 한 줄에 10명까지, 인원이 적어도 너무 커지지 않게 6칸은 둔다
   document.body.style.cssText = `--cols:${Math.max(6, Math.ceil(count / Math.ceil(count / 10)))};--cols-s:${count > 9 ? 4 : 3}`;
@@ -472,13 +476,17 @@ let skip = JSON.parse(localStorage.skip ?? '[]');
 const base = everyone.length;
 let extra = LOOKUP ? JSON.parse(localStorage.extra ?? '[]').filter((name) => !everyone.some((p) => p.name === name)) : [];
 const note = (text) => { const p = roster.querySelector('p'); if (p) p.textContent = text; };
-async function lookup(name) {
+async function fetchPerson(name) {
   const res = await fetch(`${LOOKUP}?name=${encodeURIComponent(name)}`).catch(() => null);
   if (!res?.ok) throw new Error({ 400: '닉네임은 한글, 영문, 숫자 2~12자입니다.', 404: '그런 캐릭터가 없습니다.', 429: '조회가 많습니다. 1분 뒤 다시 해 주세요.' }[res?.status] ?? '지금은 조회할 수 없습니다.');
   const raw = await res.json();
   let person;
   try { person = measure(toPerson(name, raw)); } catch { /* 아래에서 알린다 */ }
   if (!Number.isFinite(person?.results[0].score)) throw new Error('장비 정보가 없는 캐릭터입니다.');
+  return person;
+}
+async function lookup(name) {
+  const person = await fetchPerson(name);
   if (!everyone.some((p) => p.name === name)) everyone.push(person);
 }
 const checks = () => [...roster.querySelectorAll('[type=checkbox]')];
@@ -602,5 +610,15 @@ fight.onclick = () => { fighting = !fighting; show(shown); };
 show();
 say('불러오는 중', false);
 ready();
+// GitHub의 자동 갱신이 자주 밀려서, 데이터가 1시간 넘게 지났으면 기본 명단을 직접 새로 받는다.
+// 이미 화면을 만지고 있으면 방해하지 않고, 다음에 테마나 비교 방식을 바꿀 때 넣는다.
+if (LOOKUP && Date.now() - new Date(updated) > 36e5) {
+  let touched = false;
+  for (const type of ['pointerdown', 'keydown', 'wheel']) addEventListener(type, () => { touched = true; }, { once: true, passive: true });
+  const old = everyone.slice(0, base), got = await Promise.all(old.map((p) => fetchPerson(p.name).catch(() => p)));
+  // 한 명이라도 못 받았으면 기준 시각은 그대로 둔다
+  fresh = { list: got, at: got.some((p, i) => p === old[i]) ? updated : Date.now() };
+  if (!touched) show();
+}
 </script>
 </html>
