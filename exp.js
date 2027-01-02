@@ -28,16 +28,26 @@ function history(p, need) {
 }
 const big = (n) => (n < 1e8 ? Math.round(n).toLocaleString('ko-KR') : n.toLocaleString('ko-KR', { notation: 'compact', maximumSignificantDigits: 3 }));
 // 꾸준히 오르는지 판단: 오늘은 아직 안 끝났으니 빼고 어제까지 7일을 본다. 자기 하루 평균의 절반 이상 얻은 날이 며칠인지 센다.
-function judge(all) {
+// 상태마다 별명 4개. 페이지를 열 때마다 한 칸씩 넘어가고, 같은 상태인 사람끼리도 순서대로 다른 별명을 받는다.
+const NAMES = {
+  steady: ['사냥터 지박령', '인간 자동사냥', '몬스터 공공의 적', '퇴근 후 재출근'],
+  uneven: ['기분파 용사', '접속은 했음', '사냥보다 마을 구경', '내일부터 진짜 함'],
+  burst: ['벼락치기 장인', '주말만 용사', '하루 불태우고 방전', '몰아치기 달인'],
+  stop: ['메이플 휴학생', '로그아웃이 특기', '몬스터의 은인', '실종 신고 접수됨'],
+};
+const turn = Number(localStorage.expTurn ?? -1) + 1;
+localStorage.expTurn = turn;
+function judge(all, i) {
+  const name = (key) => NAMES[key][(turn + i) % 4];
   const days = all.slice(-8, -1).map((d) => d[3]);
   if (days.includes(null)) return ['none', '-', '판단 보류', '7일 치 기록이 모이면 판단합니다.'];
   const mean = (list) => list.reduce((t, n) => t + n, 0) / list.length;
   const before = mean(days.slice(0, 4)), now = mean(days.slice(4));
-  if (!now) return ['stop', '■', '메이플 휴학생', '최근 3일 동안 경험치가 오르지 않았습니다.'];
+  if (!now) return ['stop', '■', name('stop'), '최근 3일 동안 경험치가 오르지 않았습니다.'];
   const good = days.filter((n) => n >= mean(days) / 2).length, rest = days.filter((n) => !n).length, pace = now / before;
-  const [key, icon, name] = good >= 5 ? ['up', '●', '사냥터 지박령'] : good >= 3 ? ['down', '◆', '기분파 용사'] : ['down', '▲', '벼락치기 장인'];
+  const [key, icon, kind] = good >= 5 ? ['up', '●', 'steady'] : good >= 3 ? ['down', '◆', 'uneven'] : ['down', '▲', 'burst'];
   const trend = !before ? '최근 3일부터 다시 올리고 있습니다.' : pace > 1.3 ? `최근 3일은 그 전 4일보다 ${pace.toFixed(1)}배 빠릅니다.` : pace < .7 ? `최근 3일은 그 전 4일의 ${Math.round(pace * 100)}%로 느려졌습니다.` : '속도는 비슷하게 유지되고 있습니다.';
-  return [key, icon, name, `7일 중 ${good}일을 평소만큼 올렸고${rest ? ` ${rest}일은 쉬었습니다` : ' 쉰 날은 없습니다'}. ${trend}`];
+  return [key, icon, name(kind), `7일 중 ${good}일을 평소만큼 올렸고${rest ? ` ${rest}일은 쉬었습니다` : ' 쉰 날은 없습니다'}. ${trend}`];
 }
 const md = (date) => date.slice(5).split('-').map(Number).join('/');
 
@@ -63,7 +73,7 @@ summary { display: grid; grid-template-columns: 34px 64px minmax(0, 1fr) 180px 4
 .sum { text-align: right; font: 24px/1.1 "Do Hyeon", sans-serif; white-space: nowrap; } .sum small { display: block; font: 12px/1.4 "Noto Sans KR", sans-serif; color: #b6bfd6; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } td, th { padding: 7px 16px; border-top: 1px solid #333c5c; text-align: left; } th { font-weight: 400; font-size: 13px; color: #b6bfd6; } td span { white-space: nowrap; } td:last-child, th:last-child { text-align: right; }
 .note { margin-top: 12px; padding: 12px 16px; background: #171c2ef2; color: #c3cbdc; font-size: 13px; }
-@media (max-width: 980px) { .sort button { flex: 1; padding: 0 4px; } summary { grid-template-columns: 22px 46px minmax(0, 1fr) minmax(84px, 24%) auto; gap: 8px; padding: 10px; } .av { width: 46px; height: 46px; } .rk { font-size: 26px; } .days { grid-column: 1 / -1; grid-row: 2; gap: 3px; } .days span { height: 46px; font-size: 12px; } .days small { font-size: 11px; } .sum { font-size: 17px; } .sum small { font-size: 11px; } .nm { font-size: 17px; white-space: nowrap; } .lv { flex-wrap: wrap; gap: 0 6px; font-size: 12px; } .lv b { font-size: 13px; } .board { padding: 10px; } .tiles { grid-template-columns: 1fr 1fr; gap: 6px; } .tiles > div { min-height: 96px; padding: 8px 10px; } .tiles .mood { grid-column: 1 / -1; } .tiles strong { font-size: 25px; } .chart { height: 190px; margin: 26px 14px 30px 44px; } td, th { padding: 7px 8px; font-size: 13px; } }
+@media (max-width: 980px) { .sort button { flex: 1; padding: 0 4px; } summary { grid-template-columns: 22px 46px minmax(0, 1fr) minmax(64px, 20%) auto; gap: 8px 6px; padding: 10px; } .av { width: 46px; height: 46px; } .rk { font-size: 26px; } .days { grid-column: 1 / -1; grid-row: 2; gap: 3px; } .days span { height: 46px; font-size: 12px; } .days small { font-size: 11px; } .sum { font-size: 17px; } .sum small { font-size: 11px; } .nm { font-size: 17px; white-space: nowrap; } .nm span { font-size: 11px; } .lv { flex-wrap: wrap; gap: 0 6px; font-size: 12px; } .lv b { font-size: 13px; } .board { padding: 10px; } .tiles { grid-template-columns: 1fr 1fr; gap: 6px; } .tiles > div { min-height: 96px; padding: 8px 10px; } .tiles .mood { grid-column: 1 / -1; } .tiles strong { font-size: 25px; } .chart { height: 190px; margin: 26px 14px 30px 44px; } td, th { padding: 7px 8px; font-size: 13px; } }
 `;
 // 쌓인 경험치 선 그래프. 선은 늘여 그리고(SVG), 글자와 점은 비율로 놓아 어느 너비에서도 찌그러지지 않는다.
 function chart(r, average) {
@@ -90,13 +100,13 @@ let sort = 'level';
 export function openExp(host, people) {
   const root = host.shadowRoot ?? host.attachShadow({ mode: 'open' });
   const need = needs();
-  const rows = people.map((p) => {
+  const rows = people.map((p, i) => {
     const all = history(p, need), days = all.slice(-7), sum = days.reduce((t, d) => t + (d[3] ?? 0), 0);
     // 그래프는 기록이 끊기지 않은 구간만 그린다: 첫 점은 0, 그 뒤로 하루씩 더한다
     const from = all.findLastIndex((d) => d[3] === null) + 1;
     const line = all.slice(from).reduce((list, [date, , [, level, , rate], gain]) => [...list, { date, level, rate, gain, sum: list.at(-1).sum + gain }], from < SPAN ? [{ date: daysAgo(SPAN - from), level: all[from][1][1], rate: all[from][1][3], sum: 0 }] : []);
     const left = (need(p.level) ?? NaN) - p.exp, pace = all.slice(-8, -1).reduce((t, d) => t + (d[3] ?? 0), 0) / 7;
-    return { p, days, line, left, eta: left / pace, mood: judge(all), level: p.level + p.rate / 100, today: days[6][3] ?? -1, yesterday: days[5][3] ?? -1, week: sum };
+    return { p, days, line, left, eta: left / pace, mood: judge(all, i), level: p.level + p.rate / 100, today: days[6][3] ?? -1, yesterday: days[5][3] ?? -1, week: sum };
   });
   const top = Math.max(1, ...rows.flatMap((r) => r.days.map((d) => d[3] ?? 0)));
   const peak = Math.max(1, ...rows.map((r) => r.line.at(-1)?.sum ?? 0));
@@ -114,6 +124,6 @@ ${spark(r, peak)}<div class="days">${r.days.map(cell).join('')}</div><div class=
 ${board(r)}<table><tr><th>날짜</th><th>하루 동안의 변화</th><th>얻은 경험치</th></tr>${[...r.days].reverse().map(([date, a, b, n]) => `<tr><td>${md(date)}</td><td>${a && b ? `<span>${state(a)} →</span> <span>${state(b)}</span>` : '기록 없음'}</td><td>${n === null ? '-' : Math.round(n).toLocaleString('ko-KR')}</td></tr>`).join('')}</table></details></li>`;
   root.innerHTML = `<style>${STYLE}</style><section class="exp" aria-label="경험치 순위"><div class="sort" role="group" aria-label="순위 기준">${Object.entries(SORTS).map(([key, name]) => `<button data-sort="${key}" aria-pressed="${key === sort}">${name}</button>`).join('')}</div>
 <ol>${[...rows].sort((a, b) => b[sort] - a[sort] || b.level - a.level).map(row).join('')}</ol>
-<p class="note">칸이 밝을수록 그날 경험치를 많이 얻은 것입니다. 작은 그래프는 최근 14일 동안 쌓인 경험치이고, 모두 같은 눈금이라 선이 높을수록 많이 올린 사람입니다. 누르면 큰 그래프와 날짜별 레벨 변화가 나옵니다. 별명은 어제까지 7일을 봅니다. 자기 하루 평균의 절반 이상 얻은 날이 5일 이상이면 사냥터 지박령, 3~4일이면 기분파 용사, 그보다 적으면 벼락치기 장인이고, 3일 내리 안 올리면 메이플 휴학생입니다. 레벨업한 날은 레벨별 필요 경험치를 더해 계산하고, 버닝으로 덤으로 받은 레벨은 뺍니다. 전날 기록은 새벽에 공개되어 자정 직후에는 잠시 비어 있습니다.</p></section>`;
+<p class="note">칸이 밝을수록 그날 경험치를 많이 얻은 것입니다. 작은 그래프는 최근 14일 동안 쌓인 경험치이고, 모두 같은 눈금이라 선이 높을수록 많이 올린 사람입니다. 누르면 큰 그래프와 날짜별 레벨 변화가 나옵니다. 별명은 어제까지 7일을 봅니다. 자기 하루 평균의 절반 이상 얻은 날이 5일 이상이면 ● 초록, 3~4일이면 ◆, 그보다 적으면 ▲이고, 3일 내리 안 올리면 ■입니다. 별명은 새로고침할 때마다 바뀝니다. 레벨업한 날은 레벨별 필요 경험치를 더해 계산하고, 버닝으로 덤으로 받은 레벨은 뺍니다. 전날 기록은 새벽에 공개되어 자정 직후에는 잠시 비어 있습니다.</p></section>`;
   root.querySelector('.sort').onclick = (e) => { if (e.target.dataset.sort) { sort = e.target.dataset.sort; openExp(host, people); root.querySelector(`[data-sort=${sort}]`).focus(); } };
 }
