@@ -1,4 +1,5 @@
 // 넥슨 Open API 응답을 화면에서 쓰는 모양으로 줄인다. build.mjs와 명단의 닉네임 조회가 같이 쓴다.
+const some = (option) => Object.fromEntries(Object.entries(option ?? {}).filter(([, v]) => +v)); // 0인 스탯은 뺀다
 const trim = (equipment) => (equipment ?? []).map((i) => ({
   slot: i.item_equipment_slot,
   name: i.item_name,
@@ -7,6 +8,10 @@ const trim = (equipment) => (equipment ?? []).map((i) => ({
   scroll: +i.scroll_upgrade || 0,
   total: i.item_total_option,
   add: i.item_add_option,
+  parts: { base: some(i.item_base_option), etc: some(i.item_etc_option), star: some(i.item_starforce_option), ex: some(i.item_exceptional_option) },
+  part: i.item_equipment_part,
+  left: +i.scroll_upgradeable_count || 0,
+  lost: +i.scroll_resilience_count || 0,
   base: { level: i.item_base_option.base_equipment_level, attack: +i.item_base_option.attack_power, magic: +i.item_base_option.magic_power },
   soul: i.soul_option,
   grade: i.potential_option_grade,

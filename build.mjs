@@ -54,5 +54,8 @@ await writeFile('dist/data.json', JSON.stringify({ updated: old.updated ?? new D
 for (const file of ['score.js', 'person.js', 'icon.png', 'og.png']) await copyFile(file, `dist/${file}`);
 // 브라우저가 예전 파일을 캐시에서 꺼내 새 화면과 섞이지 않게 주소에 시각을 붙인다.
 const stamp = `$&?v=${Date.now()}`;
-for (const file of ['index.html', 'battle.js', 'cards.js', 'exp.js', 'motion.js']) await writeFile(`dist/${file}`, (await readFile(file, 'utf8')).replace(/\.\/(score|person|battle|cards|exp|motion)\.js/g, stamp));
+for (const file of ['index.html', 'battle.js', 'cards.js', 'exp.js', 'motion.js', 'item.js']) await writeFile(`dist/${file}`, (await readFile(file, 'utf8')).replace(/\.\/(score|person|battle|cards|exp|motion|item)\.js/g, stamp));
+// 목업: 지금 사이트에서 장비 상세만 게임 아이템 창 모양으로 바꾼 화면
+await writeFile('dist/mock-item.html', (await readFile('dist/index.html', 'utf8')).replace('<meta charset="utf-8">', '$&\n<meta name="robots" content="noindex">')
+  .replace("import { openExp }", `import { itemView, ITEM_STYLE } from './item.js?v=${Date.now()}';\n$&`).replace('? detail(picked, p)', '? itemView(picked, p)').replace('</style><dialog', '${ITEM_STYLE}$&'));
 console.log(`dist/data.json 생성 완료: ${people.map((p) => `${p.name}(${p.world} ${p.guild})`).join(', ')}`);
