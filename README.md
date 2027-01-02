@@ -60,6 +60,7 @@ sequenceDiagram
 | 테마 모양 | [`index.html`](index.html)의 `.d1`~`.d10`과 `DESIGNS` | "7번 테마에서 ○○ 바꿔줘" |
 | 처음 나오는 테마 | [`index.html`](index.html)의 `MAIN` | "첫 화면을 3번 테마로 해줘" |
 | 대전 모드의 공격 동작, 배경 | [`battle.js`](battle.js)의 `ATTACKS`, `dojo` | "대전 공격 동작을 ○○으로 바꿔줘" |
+| 카드 희귀도, 칭호와 기준 | [`cards.js`](cards.js)의 `TIERS`, `TITLES` | "칭호 '에디 버린 자'를 ○○으로 바꿔줘" |
 | 축하 효과 | [`index.html`](index.html)의 `PARTY` | "축하 효과를 더 크게 해줘" |
 | 제목, 공유 문구 | [`index.html`](index.html) 위쪽의 `<title>`, `og:` 줄 | "공유 문구를 ○○으로 바꿔줘" |
 | 아이콘과 공유 미리보기 | [`icon.png`](icon.png), [`og.png`](og.png) | "아이콘을 이 그림으로 바꿔줘" |
@@ -194,6 +195,7 @@ flowchart TD
 | `score.js` | 환산 점수와 운빨지수를 계산하고 가장 센 프리셋을 고릅니다. |
 | `index.html` | 화면과 10개 테마입니다. |
 | `battle.js` | 격투게임 테마의 대전 모드입니다. |
+| `cards.js` | 운빨 카드 뽑기와 칭호입니다. |
 | `person.js` | 넥슨 응답을 화면에서 쓰는 모양으로 줄입니다. |
 | `worker/` | 닉네임을 바로 조회해 주는 Cloudflare Worker입니다. |
 | `icon.png`, `og.png` | 탭 아이콘과 공유 미리보기 그림입니다. |

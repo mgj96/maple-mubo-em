@@ -191,7 +191,7 @@ function flameDist(p) {
   return picked[4];
 }
 const atLeast = (dist, s) => Math.min(1, sum([...dist].filter(([v]) => v >= s), (x) => x[1]));
-function luckOf(p) {
+export function luckOf(p) {
   const w = p.weapon, tables = [POTENTIAL[w.grade], w.addGrade ? ADDITIONAL[w.addGrade] : [[], [], 0, 0]];
   if (!p.liberated || tables.includes(undefined)) return null;
   const dist = [...tables.map((t) => linesDist(p, t)), flameDist(p)];
