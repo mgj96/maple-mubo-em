@@ -5,7 +5,8 @@
 <meta name="robots" content="noindex">
 <title>목업: 운빨 카드 뽑기와 칭호</title>
 <link rel="icon" href="icon.png?v=vs">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link media="print" onload="this.media = 'all'" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700&display=swap">
 <style>
 * { box-sizing: border-box; margin: 0; }
 body { min-height: 100vh; padding: 24px 20px 48px; background: repeating-linear-gradient(115deg, #10131f 0 60px, #141828 60px 120px); color: #fff; font: 15px/1.5 "Noto Sans KR", sans-serif; word-break: keep-all; overflow-x: hidden; }
@@ -19,12 +20,21 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .t1 { --c: #ffd23e; --d: #6b3a00; } .t2 { --c: #ff5f8a; --d: #5a0f35; } .t3 { --c: #5cc8ff; --d: #0d3a5c; } .t4 { --c: #a9b3c6; --d: #2b3345; }
 .deck { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 20px; }
 .card { position: relative; display: block; width: 100%; height: 348px; padding: 0; border: 0; background: none; perspective: 1000px; text-align: center; }
-.in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3, 1.3, .5, 1); } .open .in { transform: rotateY(180deg); }
+.in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .28s cubic-bezier(.3, 1.2, .5, 1); } .open .in { transform: rotateY(180deg); }
 .face { position: absolute; inset: 0; border-radius: 14px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; display: flex; flex-direction: column; align-items: center; }
-.back { justify-content: center; gap: 14px; background: radial-gradient(circle at 50% 42%, #3b4570, #1a2036 70%); border: 3px solid #56618c; } .back b { font: 92px/1 "Black Han Sans"; color: #ffe600; text-shadow: 5px 5px 0 #ff2447; } .back span { font: 22px "Do Hyeon"; }
-.card:not(.open):hover .back { border-color: #ffe600; }
+/* 뒷면 질감 세 가지. 빛(--x, --y)은 마우스를 따라간다 */
+.back { justify-content: center; gap: 18px; border: 3px solid var(--e); background: var(--tex); box-shadow: inset 0 0 0 2px #0008, inset 0 2px 1px 3px #fff5, inset 0 0 44px #0009, 0 8px 18px #0008; }
+.back::before { content: ""; position: absolute; inset: 9px; border: 1px solid var(--e); border-radius: 8px; box-shadow: 0 0 0 1px #0007, inset 0 0 0 1px #0007; }
+.back::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at var(--x, 30%) var(--y, 8%), #ffffff80, #ffffff1f 28%, transparent 56%); mix-blend-mode: soft-light; }
+.back b { display: grid; place-items: center; width: 108px; height: 108px; border-radius: 50%; font: 66px/1 "Black Han Sans"; background: var(--seal); color: var(--ink); text-shadow: 0 1px 0 #fff9, 0 -1px 0 #0006; box-shadow: 0 0 0 4px #0007, 0 0 0 6px var(--e), 0 6px 12px #000a, inset 0 2px 3px #fffb, inset 0 -5px 9px #0007; }
+.back span { position: relative; padding: 2px 14px; border-radius: 4px; background: #000a; font: 20px/1.4 "Do Hyeon"; color: #fff; }
+.foil { --e: #d9b25a; --ink: #5b3a06; --seal: conic-gradient(from 30deg, #fff0b8, #b8802a, #ffe28f, #94611a, #fff0b8, #b8802a, #ffe9a6, #94611a, #fff0b8); --tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .5' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23f%29'/%3E%3C/svg%3E") 0 0 / 220px, repeating-linear-gradient(45deg, #e8c46e5c 0 1px, transparent 1px 15px), repeating-linear-gradient(-45deg, #e8c46e5c 0 1px, transparent 1px 15px), linear-gradient(160deg, #27407f, #101a3d 60%, #0b1129); } .foil .back { background-blend-mode: soft-light, normal, normal, normal; }
+.holo { --e: #eef3ff; --ink: #2b2f55; --seal: conic-gradient(#fff, #9fb0cc, #fff, #8b9bb8, #fff, #a9b8d3, #fff); --tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .5' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23f%29'/%3E%3C/svg%3E") 0 0 / 220px, repeating-linear-gradient(115deg, #ffffff47 0 1px, transparent 1px 5px), conic-gradient(from 20deg at 50% 40%, #ff9ad5, #ffe08a, #8dffcf, #7cc8ff, #c39bff, #ff9ad5, #ffe08a, #7cc8ff, #ff9ad5); } .holo .back { background-blend-mode: overlay, normal, normal; }
+.hide { --e: #c99a4b; --ink: #4a2a0c; --seal: conic-gradient(from 80deg, #e9c27a, #8c5a1e, #f0d08c, #7a4c17, #e9c27a, #8c5a1e, #e9c27a); --tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='.09' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='2.2' lighting-color='%23a8683c'%3E%3CfeDistantLight azimuth='235' elevation='52'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23f%29'/%3E%3C/svg%3E") 0 0 / 220px; } .hide .back::before { border: 2px dashed #e5bd78; box-shadow: none; }
+.card:not(.open):hover .back { filter: brightness(1.15); }
+.tex { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: -12px 0 24px; color: #c3cbdc; } .tex button { padding: 5px 14px; border: 1px solid #4a5270; background: none; } .tex button[aria-pressed=true] { background: #e8ebf0; color: #14171d; }
 /* 뒤집기 직전: 희귀도 색이 새어 나오며 떨린다 */
-.wait .in { animation: shake .1s infinite alternate; } .wait .back { border-color: var(--c); box-shadow: 0 0 46px var(--c); }
+.card.wait { animation: shake .05s infinite alternate; } .wait .back { box-shadow: 0 0 46px var(--c); }
 @keyframes shake { from { transform: translate(-3px, 1px) rotate(-1.2deg); } to { transform: translate(3px, -1px) rotate(1.2deg); } }
 .front { transform: rotateY(180deg); padding: 10px 10px 12px; border: 3px solid var(--c); background: linear-gradient(170deg, var(--d), #14171f 62%); }
 .open .front { box-shadow: 0 0 26px color-mix(in srgb, var(--c) 45%, transparent); }
@@ -47,7 +57,8 @@ table { width: 100%; margin-top: 12px; border-collapse: collapse; } td, th { pad
 <h1>너의 운빨은</h1>
 <p class="lead">카드를 누르면 운빨지수와 칭호가 공개됩니다.</p>
 <div class="bar"><button class="go">모두 뒤집기</button><button class="reset">다시 덮기</button></div>
-<div class="deck"></div>
+<div class="tex">뒷면 질감 <button data-tex="foil">1 금박</button><button data-tex="holo">2 홀로그램</button><button data-tex="hide">3 가죽</button></div>
+<div class="deck foil"></div>
 <h2>순위 화면에 붙는 모습</h2>
 <p class="note">카드를 뽑지 않아도 운빨지수 순위의 이름 옆에 칭호가 나옵니다.</p>
 <ol class="rows"></ol>
@@ -116,28 +127,28 @@ async function flip(card) {
   if (card.matches('.open, .wait')) return;
   const mine = round, p = table[card.dataset.i];
   card.classList.add('wait');
-  await sleep([1300, 900, 600, 350][tier(p)]); // 드물수록 오래 떨린다
+  await sleep([220, 120, 60, 0][tier(p)]); // 드문 카드만 아주 잠깐 떨린다
   if (mine !== round) return;
   card.classList.replace('wait', 'open');
   card.setAttribute('aria-label', `${p.name}, ${title(p)}, 운빨지수 ${totalText(p)}`);
-  await sleep(250);
-  if (mine === round) burst(card);
+  burst(card);
 }
 const cards = [...document.querySelectorAll('.card')];
 $('.deck').onclick = (e) => { const card = e.target.closest('.card'); if (card) flip(card); };
 $('.go').onclick = async (e) => {
   e.target.disabled = true;
   const mine = round;
-  for (const p of [...drawn].reverse()) { // 흔한 것부터 가장 드문 것까지
+  for (const p of [...drawn].reverse()) { // 흔한 것부터 가장 드문 것까지 잇달아
     if (mine !== round) return;
-    const card = cards[table.indexOf(p)];
-    if (card.matches('.open')) continue;
-    card.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
-    await flip(card);
-    await sleep(350);
+    flip(cards[table.indexOf(p)]);
+    await sleep(90);
   }
   if (mine === round) e.target.disabled = false;
 };
+const pickTex = (name) => { $('.deck').className = `deck ${name}`; document.querySelectorAll('.tex button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tex === name)); };
+$('.tex').onclick = (e) => { if (e.target.dataset.tex) { $('.reset').click(); pickTex(e.target.dataset.tex); } };
+pickTex('foil');
+$('.deck').onpointermove = (e) => { const card = e.target.closest('.card'); if (!card) return; const r = card.getBoundingClientRect(); card.style.setProperty('--x', `${e.clientX - r.x}px`); card.style.setProperty('--y', `${e.clientY - r.y}px`); };
 $('.reset').onclick = () => { round++; $('.go').disabled = false; cards.forEach((c) => { c.classList.remove('open', 'wait'); c.setAttribute('aria-label', `${table[c.dataset.i].name} 카드 뽑기`); }); };
 </script>
 </html>
