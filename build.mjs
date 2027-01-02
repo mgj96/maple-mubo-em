@@ -54,5 +54,5 @@ await writeFile('dist/data.json', JSON.stringify({ updated: old.updated ?? new D
 for (const file of ['score.js', 'person.js', 'icon.png', 'og.png']) await copyFile(file, `dist/${file}`);
 // 브라우저가 예전 파일을 캐시에서 꺼내 새 화면과 섞이지 않게 주소에 시각을 붙인다.
 const stamp = `$&?v=${Date.now()}`;
-for (const file of ['index.html', 'battle.js', 'cards.js']) await writeFile(`dist/${file}`, (await readFile(file, 'utf8')).replace(/\.\/(score|person|battle|cards)\.js/g, stamp));
+for (const file of ['index.html', 'battle.js', 'cards.js', 'exp.js', 'mock.html']) await writeFile(`dist/${file}`, (await readFile(file, 'utf8')).replace(/\.\/(score|person|battle|cards|exp)\.js/g, stamp));
 console.log(`dist/data.json 생성 완료: ${people.map((p) => `${p.name}(${p.world} ${p.guild})`).join(', ')}`);
