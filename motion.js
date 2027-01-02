@@ -2,17 +2,18 @@
 // 자리를 옮기지 않고 제자리에서만 움직인다. 쉬다가 걷기, 점프, 시그니처 포즈를 한 번씩 한다. 사람마다 시작 시점과 포즈가 다르다.
 const WALK = ['A02.0', 'A02.1', 'A02.2', 'A02.3'], STAND = ['A00.0', 'A00.1', 'A00.2', 'A00.1'], JUMP = 'A06.0&emotion=E02';
 const SIGNATURE = [['A30.0', 'A30.1'], ['A26.2', 'A26.3'], ['A24.0', 'A24.1'], ['A31.0', 'A31.1']]; // 겨누기, 찌르기, 내지르기, 높이 겨누기
-const TICK = 200;
-// 한 바퀴(약 15초): [자세, 높이(0~1)]
+const TICK = 50;
+// 한 바퀴(약 7초): [자세, 높이(0~1)]를 50ms마다 하나씩 쓴다
 const steps = (sign) => {
-  const rest = (n) => Array.from({ length: n * 3 }, (_, i) => [STAND[Math.floor(i / 3) % 4], 0]); // 숨 쉬듯 천천히
-  return [...rest(4), ...Array.from({ length: 16 }, (_, i) => [WALK[i % 4], 0]), ...rest(4), [JUMP, .6], [JUMP, 1], [JUMP, .6],
-    ...rest(4), [sign[0], 0], [sign[0], 0], ...Array(8).fill([sign[1], 0]), ...rest(4)];
+  const hold = (key, n, y = 0) => Array(n).fill([key, y]);
+  const rest = STAND.flatMap((key) => hold(key, 5)); // 1초 동안 숨 쉬듯
+  return [...rest, ...[...WALK, ...WALK, ...WALK, ...WALK].flatMap((key) => hold(key, 2)), ...rest, ...[.45, .75, .95, 1, 1, .95, .75, .45].map((y) => [JUMP, y]),
+    ...rest, ...hold(sign[0], 3), ...hold(sign[1], 16), ...rest];
 };
 const actors = new Map(); // 원래 그림 주소 → 움직임
 function actor(src) {
   if (!actors.has(src)) {
-    const no = actors.size, sign = SIGNATURE[no % 4], list = steps(sign), a = { list, at: no * 29, frames: {} };
+    const no = actors.size, sign = SIGNATURE[no % 4], list = steps(sign), a = { list, at: no * 47, frames: {} };
     actors.set(src, a);
     // 한 장이라도 없으면 깜빡이므로 다 받은 뒤에 움직인다. 못 받으면 가만히 서 있는다.
     const keys = [...new Set(list.map(([key]) => key))];
@@ -32,13 +33,14 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .move[aria-checked=true] i { background: #2fae5b; } .move[aria-checked=true] i::before { left: 21px; }
 </style>`);
 function tick() {
-  if (document.hidden || !document.querySelector('.load.done')) return;
+  if (document.hidden) return;
+  const open = document.querySelector('.load.done'); // 로딩 화면이 덮인 동안에는 그림만 미리 받는다
   const count = Math.floor(performance.now() / TICK);
   for (const root of [document, document.querySelector('#stage > div')?.shadowRoot, document.querySelector('#more').shadowRoot]) {
     for (const img of root?.querySelectorAll('.av img, .avatar img') ?? []) {
       if (!on) { if (img.dataset.src && img.src !== img.dataset.src) img.src = img.dataset.src; img.style.transform = ''; continue; }
       const a = actor(img.dataset.src ??= img.src);
-      if (!a.ready) continue;
+      if (!a.ready || !open) continue;
       const [key, y] = a.list[(count + a.at) % a.list.length];
       if (img.src !== a.frames[key].src) img.src = a.frames[key].src;
       img.style.transform = y ? `translateY(${y * -4}%)` : '';
