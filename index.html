@@ -52,7 +52,7 @@ h2, h3, h4 { font-weight: inherit; font-size: inherit; }
 .mode button[aria-pressed=true], .menu a[aria-current], .menu a:hover, .theme > button:hover, .tools > button:hover { background: var(--on); color: var(--on-fg); }
 .theme { position: relative; grid-column: 3; justify-self: end; }
 .tools { position: relative; z-index: 1; grid-area: 1 / 1; display: flex; gap: 10px; } .tools > button { min-width: 88px; padding: 0 12px; height: 50px; white-space: nowrap; }
-.tools .fight { display: none; } .d7 .tools .fight { display: block; } .tools .fight[aria-pressed=true] { background: var(--on); color: var(--on-fg); } .tools .fx { position: fixed; right: 16px; bottom: 16px; }
+.tools .fight { display: none; } .d7 .tools .fight { display: block; } .exp .tools :is(.fight, .fx) { display: none; } .tools .fight[aria-pressed=true] { background: var(--on); color: var(--on-fg); } .tools .fx { position: fixed; right: 16px; bottom: 16px; }
 .roster { position: absolute; left: 0; top: calc(100% + 8px); width: min(340px, calc(100vw - 32px)); padding: 12px; background: var(--menu, var(--bg)); animation: drop .16s ease-out; } .roster[hidden] { display: none; }
 .roster ul { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-height: min(50vh, 420px); overflow-y: auto; }
 .roster label { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px; border-radius: max(0px, var(--r) - 4px); box-shadow: inset 0 0 0 1px #8886; white-space: nowrap; overflow: hidden; cursor: pointer; }
@@ -249,15 +249,16 @@ const failed = () => { if (!document.body.className) say('불러오지 못했습
 addEventListener('error', failed);
 setTimeout(failed, 15000);
 </script>
-<div class="head"><div class="tools"><button class="who" aria-expanded="false" aria-controls="roster"></button><button class="cards">카드 뽑기</button><button class="fight"></button><button class="fx">축하 효과</button><form class="roster" id="roster" aria-label="명단" hidden></form></div><nav class="mode" aria-label="비교 방식"><button data-mode="">무기 기준</button><button data-mode="gear">전체 장비 기준</button><button data-mode="luck">운빨지수</button></nav><div class="theme"><button aria-expanded="false" aria-controls="menu"><span><span class="wide">다른 </span>테마<span class="wide">로 보기</span></span></button><nav class="menu" id="menu" aria-label="테마" hidden></nav></div><p class="basis" hidden>무기 옵션을 <b>한 번 새로 돌렸을 때</b> 지금만큼 좋게 나올 확률입니다. 다른 유저와 비교한 순위가 아닙니다. <button>기준 자세히 보기</button></p></div>
+<div class="head"><div class="tools"><button class="who" aria-expanded="false" aria-controls="roster"></button><button class="cards" hidden>카드 뽑기</button><button class="fight"></button><button class="fx">축하 효과</button><form class="roster" id="roster" aria-label="명단" hidden></form></div><nav class="mode" aria-label="비교 방식"><button data-mode="">무기 기준</button><button data-mode="gear">전체 장비 기준</button><button data-mode="luck">운빨지수</button><button data-mode="exp">경험치</button></nav><div class="theme"><button aria-expanded="false" aria-controls="menu"><span><span class="wide">다른 </span>테마<span class="wide">로 보기</span></span></button><nav class="menu" id="menu" aria-label="테마" hidden></nav></div><p class="basis" hidden>무기 옵션을 <b>한 번 새로 돌렸을 때</b> 지금만큼 좋게 나올 확률입니다. 다른 유저와 비교한 순위가 아닙니다. <button>기준 자세히 보기</button></p></div>
 <main id="stage"></main>
 <div class="party" aria-hidden="true" hidden><canvas></canvas><div></div></div>
 <div id="more"></div>
 <script type="module" onerror="failed()">
 import { esc, sum, num, GRADES, updated, everyone, people, choose, measure, weaponOf, lineScore, addLines, gearPart, setCounts, flameText, byGear, byLuck, compare, best, place, totalText, percentText, oddsText, FORMULA } from './score.js';
-import { toPerson } from './person.js';
+import { toPerson, toDay, daysAgo } from './person.js';
 import { openBattle, closeBattle } from './battle.js';
 import { openCards, titleTag } from './cards.js';
+import { openExp } from './exp.js';
 
 const LOOKUP = 'https://maple-mubo-lookup.akrhkdwp2789.workers.dev/'; // 닉네임을 조회해 주는 Cloudflare Worker 주소 (worker 폴더). 비우면 닉네임 입력 칸이 나오지 않는다.
 
@@ -373,6 +374,7 @@ const more = $('#more').attachShadow({ mode: 'open' });
 more.innerHTML = `<style>
 :host { color: #e8ebf0; font: 14px/1.5 "Noto Sans KR", sans-serif; }
 * { box-sizing: border-box; margin: 0; } ul { list-style: none; padding: 0; }
+:host(.exp) details { display: none; }
 details, footer, .refs { margin-bottom: 10px; padding: 14px 18px; border-radius: 14px; background: #14161c; } summary { cursor: pointer; font-weight: 700; }
 .formula p { margin: 8px 0; } th, td { padding: 3px 24px 3px 0; text-align: left; } small, footer { color: #a3abb8; font-size: 13px; }
 button { font: inherit; color: inherit; background: #1d222b; border: 1px solid #3a4250; border-radius: 6px; padding: 6px 12px; cursor: pointer; } button[aria-pressed=true] { background: #e8ebf0; color: #14171d; }
@@ -463,10 +465,12 @@ function show(first) {
   document.querySelectorAll('.mode button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode));
   more.querySelector('details .names').innerHTML = each((p, i) => `<button data-i="${i}">${esc(p.name)}</button>`);
   const n = current();
-  const [, html, after] = DESIGNS[n - 1];
-  document.body.className = `d${n}${byLuck ? ' luck' : ''}`;
+  const byExp = mode === 'exp'; // 경험치 화면은 테마와 상관없이 한 가지다
+  const [, html, after] = byExp ? ['', () => '<div></div>', showExp] : DESIGNS[n - 1];
+  document.body.className = `d${n}${byLuck ? ' luck' : byExp ? ' exp' : ''}`;
+  $('#more').classList.toggle('exp', byExp);
   closeBattle();
-  fighting &&= n === FIGHT && people.length > 1;
+  fighting &&= n === FIGHT && !byExp && people.length > 1;
   fight.textContent = fighting ? '대전 나가기' : '대전 모드'; fight.setAttribute('aria-pressed', fighting); fight.disabled = people.length < 2;
   $('#stage').innerHTML = fighting ? '<div></div>' : html();
   more.querySelector('details .names').style.display = $('.ros, .flow') ? 'none' : ''; // 캐릭터를 고르는 디자인은 선택을 따라간다
@@ -475,6 +479,20 @@ function show(first) {
   $('.basis').hidden = more.querySelector('.refs').hidden = !byLuck;
   menu.querySelectorAll('a').forEach((a, i) => (i + 1 === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
   scrollTo({ top: 0, behavior: 'instant' });
+}
+// 경험치: 어제까지의 기록이 없는 사람(직접 추가한 닉네임, 자정 뒤 아직 갱신되지 않은 명단)은 Worker로 한 번 받아 채운다.
+const asked = new WeakSet();
+async function showExp() {
+  const draw = () => openExp($('#stage').firstChild, people);
+  draw();
+  const late = LOOKUP ? people.filter((p) => !asked.has(p) && !p.days?.some(([date]) => date === daysAgo(1))) : [];
+  if (!late.length) return;
+  await Promise.all(late.map(async (p) => {
+    asked.add(p);
+    const raw = await fetch(`${LOOKUP}?exp=${encodeURIComponent(p.name)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (raw) p.days = Object.entries(raw).filter(([, basic]) => basic.character_level).map(([date, basic]) => toDay(date, basic));
+  }));
+  if (mode === 'exp') draw();
 }
 // 명단: 미리 받아 둔 사람들 중에서 골라 조회한다. 새로 추가된 사람이 숨지 않도록 뺀 사람을 기억한다.
 const roster = $('.roster'), who = $('.who');
@@ -623,7 +641,7 @@ ready();
 if (LOOKUP && Date.now() - new Date(updated) > 36e5) {
   let touched = false;
   for (const type of ['pointerdown', 'keydown', 'wheel']) addEventListener(type, () => { touched = true; }, { once: true, passive: true });
-  const old = everyone.slice(0, base), got = await Promise.all(old.map((p) => fetchPerson(p.name).catch(() => p)));
+  const old = everyone.slice(0, base), got = await Promise.all(old.map((p) => fetchPerson(p.name).then((now) => Object.assign(now, { days: p.days }), () => p)));
   // 한 명이라도 못 받았으면 기준 시각은 그대로 둔다
   fresh = { list: got, at: got.some((p, i) => p === old[i]) ? updated : Date.now() };
   if (!touched) show();
