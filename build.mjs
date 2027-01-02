@@ -41,7 +41,7 @@ for (const name of NAMES) {
     ability: await api('character/ability', { ocid }),
   });
   person.days = [];
-  for (let n = 7; n; n--) {
+  for (let n = 14; n; n--) {
     const date = daysAgo(n);
     const basic = await api('character/basic', { ocid, date }).catch((e) => console.log(`::warning::${e.message}`)); // 전날 기록은 새벽에야 나온다
     if (basic?.character_level) person.days.push(toDay(date, basic));
