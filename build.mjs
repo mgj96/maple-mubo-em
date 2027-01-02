@@ -1,6 +1,6 @@
 // 캐릭터별 스탯, 현재 장비, 장비·하이퍼스탯·어빌리티 프리셋을 조회해 dist/data.json을 만든다. 화면은 index.html이 그린다.
 import { copyFile, readFile, mkdir, writeFile } from 'node:fs/promises';
-import { toPerson } from './person.js';
+import { toPerson, toDay, daysAgo } from './person.js';
 
 const NAMES = ['넌대체왜', '든늑', '머하냐진짜아', '곱슬죠아', '저거나잖아', '기린흑전사', '차춤죽', '쉐꽹', '맹가닝'];
 
@@ -33,13 +33,20 @@ for (const name of NAMES) {
     console.log(`::warning::${e.message}`); // 새 사람을 못 받아도 화면 수정은 배포한다. 다음 자동 갱신 때 다시 받는다.
     continue;
   }
-  people.push(toPerson(name, {
+  const person = toPerson(name, {
     basic: await api('character/basic', { ocid }),
     stat: await api('character/stat', { ocid }),
     gear: await api('character/item-equipment', { ocid }),
     hyper: await api('character/hyper-stat', { ocid }),
     ability: await api('character/ability', { ocid }),
-  }));
+  });
+  person.days = [];
+  for (let n = 7; n; n--) {
+    const date = daysAgo(n);
+    const basic = await api('character/basic', { ocid, date }).catch((e) => console.log(`::warning::${e.message}`)); // 전날 기록은 새벽에야 나온다
+    if (basic?.character_level) person.days.push(toDay(date, basic));
+  }
+  people.push(person);
 }
 
 await mkdir('dist', { recursive: true });

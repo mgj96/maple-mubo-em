@@ -15,10 +15,17 @@ const trim = (equipment) => (equipment ?? []).map((i) => ({
   addPot: [i.additional_potential_option_1, i.additional_potential_option_2, i.additional_potential_option_3].filter(Boolean),
 }));
 
+// 경험치 추적에 쓰는 하루 기록: [날짜, 레벨, 경험치, 경험치 %]. 그날이 끝났을 때의 값이다.
+export const toDay = (date, basic) => [date, basic.character_level, basic.character_exp, +basic.character_exp_rate];
+// 한국 시각으로 n일 전 날짜
+export const daysAgo = (n) => new Date(Date.now() + 9 * 36e5 - n * 864e5).toISOString().slice(0, 10);
+
 export const toPerson = (name, { basic, stat, gear, hyper, ability }) => ({
   name,
   job: basic.character_class,
   level: basic.character_level,
+  exp: basic.character_exp,
+  rate: +basic.character_exp_rate,
   world: basic.world_name,
   guild: basic.character_guild_name,
   image: basic.character_image,
