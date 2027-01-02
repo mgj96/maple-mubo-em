@@ -70,7 +70,8 @@ const TITLES = [
   ['쌍끌이 큐브왕', '잠재 1%, 에디셔널 10% 이하', (all, pot, add) => pot <= .01 && add <= .1],
   ['큐브 한 방', '잠재 1% 이하', (all, pot) => pot <= .01],
   ['에디 장인', '에디셔널 10% 이하', (all, pot, add) => add <= .1],
-  ['불꽃 하나로 버틴 자', '추옵 1% 이하', (all, pot, add, flame) => flame <= .01],
+  ['불꽃 장인', '추옵 0.5% 이하', (all, pot, add, flame) => flame <= .005],
+  ['불꽃만 믿은 자', '추옵 1% 이하', (all, pot, add, flame) => flame <= .01],
   ['운은 아껴 두는 중', '그 밖', () => true],
 ];
 const tier = (p) => TIERS.findIndex(([, max]) => p.luck.chance <= max);
