@@ -54,7 +54,5 @@ await writeFile('dist/data.json', JSON.stringify({ updated: old.updated ?? new D
 for (const file of ['score.js', 'person.js', 'icon.png', 'og.png']) await copyFile(file, `dist/${file}`);
 // 브라우저가 예전 파일을 캐시에서 꺼내 새 화면과 섞이지 않게 주소에 시각을 붙인다.
 const stamp = `$&?v=${Date.now()}`;
-for (const file of ['index.html', 'battle.js', 'cards.js', 'exp.js', 'exp-mock.js', 'mock.html', 'motion.js']) await writeFile(`dist/${file}`, (await readFile(file, 'utf8')).replace(/\.\/(score|person|battle|cards|exp|exp-mock|motion)\.js/g, stamp));
-// 목업: 지금 사이트에 캐릭터 움직임과 선 그래프를 더한 화면
-await writeFile('dist/mock-motion.html', (await readFile('dist/index.html', 'utf8')).replace('<meta charset="utf-8">', '$&\n<meta name="robots" content="noindex">').replace('./exp.js', './exp-mock.js').replace('</html>', `<script type="module" src="./motion.js?v=${Date.now()}"></script>\n$&`));
+for (const file of ['index.html', 'battle.js', 'cards.js', 'exp.js', 'motion.js']) await writeFile(`dist/${file}`, (await readFile(file, 'utf8')).replace(/\.\/(score|person|battle|cards|exp|motion)\.js/g, stamp));
 console.log(`dist/data.json 생성 완료: ${people.map((p) => `${p.name}(${p.world} ${p.guild})`).join(', ')}`);

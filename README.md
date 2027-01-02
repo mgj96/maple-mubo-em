@@ -61,6 +61,7 @@ sequenceDiagram
 | 처음 나오는 테마 | [`index.html`](index.html)의 `MAIN` | "첫 화면을 3번 테마로 해줘" |
 | 대전 모드의 공격 동작, 배경 | [`battle.js`](battle.js)의 `ATTACKS`, `dojo` | "대전 공격 동작을 ○○으로 바꿔줘" |
 | 경험치 별명과 판단 기준 | [`exp.js`](exp.js)의 `NAMES`, `judge` | "별명 '접속은 했음'을 ○○으로 바꿔줘" |
+| 캐릭터 동작과 속도 | [`motion.js`](motion.js)의 `SIGNATURE`, `TICK`, `steps` | "캐릭터가 점프를 더 자주 하게 해줘" |
 | 숨겨 둔 카드 뽑기 버튼 | [`index.html`](index.html)의 `class="cards" hidden` | "카드 뽑기 버튼 다시 보여줘" |
 | 카드 희귀도, 칭호와 기준 | [`cards.js`](cards.js)의 `TIERS`, `TITLES` | "칭호 '에디 버린 자'를 ○○으로 바꿔줘" |
 | 축하 효과 | [`index.html`](index.html)의 `PARTY` | "축하 효과를 더 크게 해줘" |
@@ -199,6 +200,7 @@ flowchart TD
 | `battle.js` | 격투게임 테마의 대전 모드입니다. |
 | `cards.js` | 운빨 카드 뽑기(지금은 버튼을 숨김)와 칭호입니다. |
 | `exp.js` | 경험치 순위, 그래프, 별명입니다. |
+| `motion.js` | 캐릭터의 제자리 움직임과 켜고 끄는 스위치입니다. |
 | `person.js` | 넥슨 응답을 화면에서 쓰는 모양으로 줄입니다. |
 | `worker/` | 닉네임을 바로 조회해 주는 Cloudflare Worker입니다. |
 | `icon.png`, `og.png` | 탭 아이콘과 공유 미리보기 그림입니다. |
