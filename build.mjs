@@ -2,7 +2,7 @@
 import { copyFile, readFile, mkdir, writeFile } from 'node:fs/promises';
 import { toPerson, toDay, daysAgo } from './person.js';
 
-const NAMES = ['넌대체왜', '든늑', '머하냐진짜아', '곱슬죠아', '저거나잖아', '기린흑전사', '차춤죽', '쉐꽹', '맹가닝'];
+const NAMES = ['넌대체왜', '든늑', '머하냐진짜아', '곱슬죠아', '저거나잖아', '기린흑전사', '차춤죽', '쉐꽹', '맹가닝', '최후의우니'];
 
 if (NAMES.length > 30) throw new Error(`NAMES는 30명까지입니다 (지금 ${NAMES.length}명).`);
 
