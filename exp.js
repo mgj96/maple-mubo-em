@@ -27,17 +27,17 @@ function history(p, need) {
   return Array.from({ length: SPAN }, (_, i) => SPAN - 1 - i).map((n) => { const a = at(n + 1), b = at(n); return [daysAgo(n), a, b, a && b ? gained(a, b, need) : null]; });
 }
 const big = (n) => (n < 1e8 ? Math.round(n).toLocaleString('ko-KR') : n.toLocaleString('ko-KR', { notation: 'compact', maximumSignificantDigits: 3 }));
-// 꾸준히 오르는지 판단: 오늘은 아직 안 끝났으니 빼고, 어제까지 7일에서 최근 3일 평균을 그 전 4일 평균과 견준다.
+// 꾸준히 오르는지 판단: 오늘은 아직 안 끝났으니 빼고 어제까지 7일을 본다. 자기 하루 평균의 절반 이상 얻은 날이 며칠인지 센다.
 function judge(all) {
   const days = all.slice(-8, -1).map((d) => d[3]);
   if (days.includes(null)) return ['none', '-', '판단 보류', '7일 치 기록이 모이면 판단합니다.'];
   const mean = (list) => list.reduce((t, n) => t + n, 0) / list.length;
-  const before = mean(days.slice(0, 4)), now = mean(days.slice(4)), rest = days.filter((n) => !n).length;
-  const habit = rest ? `최근 7일 중 ${rest}일을 쉬었고` : '최근 7일 동안 하루도 쉬지 않았고';
-  const pace = before ? `최근 3일은 그 전 4일의 ${(now / before).toFixed(1)}배 속도입니다.` : '최근 3일부터 다시 올리고 있습니다.';
+  const before = mean(days.slice(0, 4)), now = mean(days.slice(4));
   if (!now) return ['stop', '■', '멈춤', '최근 3일 동안 경험치가 오르지 않았습니다.'];
-  const [key, icon, name] = now > before * 1.3 ? ['up', '▲', '더 빨라짐'] : now < before * .7 ? ['down', '▼', '느려짐'] : rest > 1 ? ['down', '◆', '들쭉날쭉'] : ['up', '●', '꾸준함'];
-  return [key, icon, name, `${habit}, ${pace}`];
+  const good = days.filter((n) => n >= mean(days) / 2).length, rest = days.filter((n) => !n).length, pace = now / before;
+  const [key, icon, name] = good >= 5 ? ['up', '●', '꾸준함'] : good >= 3 ? ['down', '◆', '들쭉날쭉'] : ['down', '▲', '몰아서 함'];
+  const trend = !before ? '최근 3일부터 다시 올리고 있습니다.' : pace > 1.3 ? `최근 3일은 그 전 4일보다 ${pace.toFixed(1)}배 빠릅니다.` : pace < .7 ? `최근 3일은 그 전 4일의 ${Math.round(pace * 100)}%로 느려졌습니다.` : '속도는 비슷하게 유지되고 있습니다.';
+  return [key, icon, name, `7일 중 ${good}일을 평소만큼 올렸고${rest ? ` ${rest}일은 쉬었습니다` : ' 쉰 날은 없습니다'}. ${trend}`];
 }
 const md = (date) => date.slice(5).split('-').map(Number).join('/');
 
@@ -66,7 +66,7 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 // 쌓인 경험치 선 그래프. 선은 늘여 그리고(SVG), 글자와 점은 비율로 놓아 어느 너비에서도 찌그러지지 않는다.
 function chart(r, average) {
   const top = Math.max(...r.line.map((d) => d.sum), ...average) * 1.12 || 1;
-  const unit = 10 ** Math.floor(Math.log10(top / 3)), step = [1, 2, 5, 10].map((n) => n * unit).find((n) => top / n <= 4);
+  const unit = 10 ** Math.floor(Math.log10(top / 3)), step = [1, 2, 5, 10].map((n) => n * unit).find((n) => top / n <= 5);
   const x = (i) => i / (r.line.length - 1) * 100, y = (v) => 100 - v / top * 100, path = (list) => list.map((v, i) => `${x(i)},${y(v)}`).join(' ');
   const sums = r.line.map((d) => d.sum), last = sums.length - 1;
   return `<div class="chart" role="img" aria-label="${esc(r.p.name)} 최근 ${last}일 동안 쌓인 경험치 ${big(sums[last])}"><svg viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -104,6 +104,6 @@ ${r.line.length > 1 ? `<p class="key"><span class="k1">${esc(r.p.name)}</span><s
 ${board(r)}<table><tr><th>날짜</th><th>하루 동안의 변화</th><th>얻은 경험치</th></tr>${[...r.days].reverse().map(([date, a, b, n]) => `<tr><td>${md(date)}</td><td>${a && b ? `<span>${state(a)} →</span> <span>${state(b)}</span>` : '기록 없음'}</td><td>${n === null ? '-' : Math.round(n).toLocaleString('ko-KR')}</td></tr>`).join('')}</table></details></li>`;
   root.innerHTML = `<style>${STYLE}</style><section class="exp" aria-label="경험치 순위"><div class="sort" role="group" aria-label="순위 기준">${Object.entries(SORTS).map(([key, name]) => `<button data-sort="${key}" aria-pressed="${key === sort}">${name}</button>`).join('')}</div>
 <ol>${[...rows].sort((a, b) => b[sort] - a[sort] || b.level - a.level).map(row).join('')}</ol>
-<p class="note">칸이 밝을수록 그날 경험치를 많이 얻은 것입니다. 이름을 누르면 그래프와 날짜별 레벨 변화가 나옵니다. 판단은 어제까지 7일에서 최근 3일 평균을 그 전 4일 평균과 비교해, 1.3배보다 빠르면 더 빨라짐, 0.7배보다 느리면 느려짐, 그 사이면 꾸준함입니다. 레벨업한 날은 레벨별 필요 경험치를 더해 계산하고, 버닝으로 덤으로 받은 레벨은 뺍니다. 전날 기록은 새벽에 공개되어 자정 직후에는 잠시 비어 있습니다.</p></section>`;
+<p class="note">칸이 밝을수록 그날 경험치를 많이 얻은 것입니다. 이름을 누르면 그래프와 날짜별 레벨 변화가 나옵니다. 판단은 어제까지 7일을 봅니다. 자기 하루 평균의 절반 이상 얻은 날이 5일 이상이면 꾸준함, 3~4일이면 들쭉날쭉, 그보다 적으면 몰아서 함입니다. 레벨업한 날은 레벨별 필요 경험치를 더해 계산하고, 버닝으로 덤으로 받은 레벨은 뺍니다. 전날 기록은 새벽에 공개되어 자정 직후에는 잠시 비어 있습니다.</p></section>`;
   root.querySelector('.sort').onclick = (e) => { if (e.target.dataset.sort) { sort = e.target.dataset.sort; openExp(host, people); root.querySelector(`[data-sort=${sort}]`).focus(); } };
 }
